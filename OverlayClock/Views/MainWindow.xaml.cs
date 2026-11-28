@@ -197,7 +197,7 @@ namespace OverlayClock.Views
         private void OpenCalendar_Click(object sender, RoutedEventArgs e)
         {
             if (!CalendarLauncher.TryOpen())
-                MessageBox.Show(this, "No default calendar app could be opened.", "OverlayClock",
+                MessageBox.Show(this, "No default calendar app could be opened.", "Overlay Clock",
                                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
 

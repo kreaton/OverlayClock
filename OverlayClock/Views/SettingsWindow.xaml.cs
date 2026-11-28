@@ -82,7 +82,7 @@ namespace OverlayClock.Views
                 .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0")
                 .Split('+', 2);
             var commit = version.Length > 1 ? $" · {version[1][..Math.Min(7, version[1].Length)]}" : "";
-            TxtVersion.Text = $"OverlayClock {version[0]}{commit}";
+            TxtVersion.Text = $"Overlay Clock {version[0]}{commit}";
             TxtRuntime.Text = RuntimeInformation.FrameworkDescription;
 
             // Thickness sliders

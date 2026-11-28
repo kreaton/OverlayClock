@@ -1,7 +1,7 @@
 <Window x:Class="OverlayClock.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="OverlayClock — Settings"
+        Title="Overlay Clock — Settings"
         Width="480" SizeToContent="Height"
         MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
         ResizeMode="NoResize"
@@ -61,7 +61,7 @@
 
         <!-- Title -->
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-            <TextBlock Text="OverlayClock" FontSize="18" FontWeight="Bold"
+            <TextBlock Text="Overlay Clock" FontSize="18" FontWeight="Bold"
                        Foreground="#C8822A"/>
             <TextBlock Text="Settings" FontSize="12" Foreground="#666666"/>
             <Separator Margin="0,10,0,0"/>
