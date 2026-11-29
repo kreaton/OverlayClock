@@ -15,6 +15,21 @@
             <MenuItem Header="⚙  Settings…"    Click="OpenSettings_Click" FontFamily="Segoe UI" />
             <MenuItem Header="⟳  Check for updates…" Click="CheckForUpdates_Click" FontFamily="Segoe UI" />
             <Separator/>
+            <MenuItem Header="⏰  Set alarm" FontFamily="Segoe UI">
+                <MenuItem Header="5 minutes"  Tag="5"  Click="SetAlarmPreset_Click" FontFamily="Segoe UI"/>
+                <MenuItem Header="10 minutes" Tag="10" Click="SetAlarmPreset_Click" FontFamily="Segoe UI"/>
+                <MenuItem Header="15 minutes" Tag="15" Click="SetAlarmPreset_Click" FontFamily="Segoe UI"/>
+                <MenuItem Header="30 minutes" Tag="30" Click="SetAlarmPreset_Click" FontFamily="Segoe UI"/>
+                <MenuItem Header="45 minutes" Tag="45" Click="SetAlarmPreset_Click" FontFamily="Segoe UI"/>
+                <MenuItem Header="60 minutes" Tag="60" Click="SetAlarmPreset_Click" FontFamily="Segoe UI"/>
+                <Separator/>
+                <MenuItem Header="Custom…" Click="SetAlarmCustom_Click" FontFamily="Segoe UI"/>
+            </MenuItem>
+            <MenuItem x:Name="MnuCancelAlarm" Header="✕  Cancel alarm" Click="CancelAlarm_Click"
+                      FontFamily="Segoe UI" Visibility="Collapsed"/>
+            <MenuItem x:Name="MnuStopAlarm" Header="🔕  Stop alarm" Click="StopAlarm_Click"
+                      FontFamily="Segoe UI" Visibility="Collapsed"/>
+            <Separator/>
             <MenuItem Header="📌 Always on Top" Click="AlwaysOnTop_Click"  FontFamily="Segoe UI"
                       IsCheckable="True" IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}"/>
             <Separator/>
@@ -70,6 +85,24 @@
             </Button>
         </Grid>
 
+        <!-- Alarm countdown (minutes left); shown only while an alarm is set.
+             Click it to cancel. Position and size are set in code-behind. -->
+        <Grid x:Name="AlarmHost" Visibility="Collapsed">
+            <Border x:Name="AlarmBadge"
+                    HorizontalAlignment="Center"
+                    CornerRadius="6"
+                    Padding="6,1"
+                    Background="#B0000000"
+                    Cursor="Hand"
+                    ToolTip="Alarm countdown – click to cancel"
+                    MouseLeftButtonDown="AlarmBadge_MouseLeftButtonDown">
+                <TextBlock x:Name="AlarmText"
+                           FontFamily="Segoe UI"
+                           FontWeight="SemiBold"
+                           Foreground="White"/>
+            </Border>
+        </Grid>
+
         <!-- Settings cogwheel; above the hands so it stays clickable as they pass.
              The near-transparent background keeps the whole button clickable on
              faces with transparent areas. Size and position are set in code-behind. -->
@@ -104,6 +137,14 @@
                 </Style>
             </Button.Style>
         </Button>
+
+        <!-- Red flash shown while the alarm rings; clicks pass through to the canvas,
+             where a click stops the alarm. -->
+        <Ellipse x:Name="FlashOverlay"
+                 Fill="Red"
+                 Opacity="0"
+                 IsHitTestVisible="False"
+                 Visibility="Collapsed"/>
 
     </Canvas>
 </Window>
