@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using Microsoft.Win32;
 using OverlayClock.Models;
+using OverlayClock.Services;
 
 namespace OverlayClock.Views
 {
@@ -60,6 +61,9 @@ namespace OverlayClock.Views
             // Opacity
             SldOpacity.Value   = _settings.WindowOpacity;
             TxtOpacityVal.Text = $"{_settings.WindowOpacity:P0}";
+
+            // Startup (read from the registry, not the settings file)
+            ChkStartWithWindows.IsChecked = StartupManager.IsEnabled();
 
             // Checkboxes
             ChkAlwaysOnTop.IsChecked = _settings.AlwaysOnTop;
@@ -200,6 +204,18 @@ namespace OverlayClock.Views
                 _settings.TimeZoneId = zones[CmbTimeZone.SelectedIndex].Id;
 
             _settings.Save();
+
+            bool startWithWindows = ChkStartWithWindows.IsChecked == true;
+            if (startWithWindows != StartupManager.IsEnabled())
+            {
+                try { StartupManager.SetEnabled(startWithWindows); }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, $"Could not change the startup setting: {ex.Message}", "Overlay Clock",
+                                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+
             DialogResult = true;
         }
 
