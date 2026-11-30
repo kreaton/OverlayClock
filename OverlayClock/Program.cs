@@ -12,9 +12,14 @@ namespace OverlayClock
             // and may exit the process. Don't swallow exceptions here.
             VelopackApp.Build().Run();
 
+            // Check GitHub for a newer version in the background; it installs after the app closes.
+            BackgroundUpdate.Start(Views.MainWindow.RepoUrl);
+
             var app = new App();
             app.InitializeComponent();
             app.Run();
+
+            BackgroundUpdate.ApplyOnExit();
         }
     }
 }

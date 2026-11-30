@@ -16,7 +16,7 @@ namespace OverlayClock.Views
     public partial class MainWindow : Window
     {
         // Public GitHub repo whose releases BuildRelease.ps1 uploads to
-        private const string RepoUrl = "https://github.com/kreaton/OverlayClock";
+        internal const string RepoUrl = "https://github.com/kreaton/OverlayClock";
 
         private readonly UpdateManager _updateManager = new(new GithubSource(RepoUrl, accessToken: null, prerelease: false));
         private ClockSettings _settings = ClockSettings.Load();

@@ -59,7 +59,7 @@ The output goes to `OverlayClock\bin\Release\net10.0-windows\win-x64\publish\`. 
 
 ## Releases
 
-Every push to `main` builds the app on GitHub Actions and publishes a new release, one patch version higher than the last (`.github/workflows/release.yml`). Installed copies pick it up through right-click → Check for updates…. You can also start a release by hand from the repository's Actions tab.
+Every push to `main` builds the app on GitHub Actions and publishes a new release, one patch version higher than the last (`.github/workflows/release.yml`). Installed copies download it the next time they start and install it when they close, or at the start after that. To update right away, right-click → Check for updates…. You can also start a release by hand from the repository's Actions tab.
 
 ## Usage
 
