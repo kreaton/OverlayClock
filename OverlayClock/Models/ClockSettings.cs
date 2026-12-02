@@ -56,6 +56,12 @@ namespace OverlayClock.Models
         // Opacity of the whole window
         public double WindowOpacity { get; set; } = 1.0;
 
+        // Opacity of the clock face only (hands, ticks and date stay as they are)
+        public double FaceOpacity { get; set; } = 1.0;
+
+        // Solid face colour (#RRGGBB or #AARRGGBB); empty = use the face image
+        public string FaceColor { get; set; } = "";
+
         // ── Persistence ────────────────────────────────────────────────────────
 
         private static string SettingsPath =>

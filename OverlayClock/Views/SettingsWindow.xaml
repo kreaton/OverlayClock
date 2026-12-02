@@ -105,6 +105,34 @@
                         HorizontalAlignment="Left" Margin="0,4,0,0" Padding="8,3"
                         Click="BtnClearImage_Click"/>
 
+                <Grid Margin="0,8,0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Face transparency" Style="{StaticResource RowLabel}"
+                               ToolTip="Opacity of the face only; hands, ticks and date stay solid"/>
+                    <Slider x:Name="SldFaceOpacity" Grid.Column="1"
+                            Minimum="0.0" Maximum="1.0" TickFrequency="0.05"
+                            IsSnapToTickEnabled="True"
+                            ValueChanged="SldFaceOpacity_ValueChanged"/>
+                    <TextBlock x:Name="TxtFaceOpacityVal" Grid.Column="2"
+                               Foreground="#555555" FontSize="11"
+                               VerticalAlignment="Center" Margin="6,0,0,0"/>
+                </Grid>
+
+                <Grid Margin="0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Face colour" Style="{StaticResource RowLabel}"/>
+                    <TextBox x:Name="TxtFaceColor" Grid.Column="1"/>
+                </Grid>
+                <TextBlock Text="#RRGGBB fills the face with a solid colour instead of the image. Leave empty to use the image."
+                           Foreground="#777777" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"/>
+
                 <!-- TIME SYSTEM -->
                 <TextBlock Text="TIME SYSTEM" Style="{StaticResource SectionHead}"/>
                 <ComboBox x:Name="CmbMode"/>

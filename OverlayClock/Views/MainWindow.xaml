@@ -42,6 +42,9 @@
             MouseLeftButtonDown="OnMouseLeftButtonDown"
             Cursor="SizeAll">
 
+        <!-- Solid face colour; shown instead of the image when a face colour is set -->
+        <Ellipse x:Name="FaceDisc" Visibility="Collapsed"/>
+
         <!-- Clock face image -->
         <Image x:Name="FaceImage"
                Stretch="Uniform"

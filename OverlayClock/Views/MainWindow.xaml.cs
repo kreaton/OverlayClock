@@ -111,6 +111,18 @@ namespace OverlayClock.Views
 
             OverlayCanvas.Width  = _faceSize;
             OverlayCanvas.Height = _faceSize;
+
+            // Face colour replaces the image with a solid disc; opacity applies to the face only
+            bool useColor = TryParseColor(_settings.FaceColor, out var faceColor);
+            FaceDisc.Width      = _faceSize;
+            FaceDisc.Height     = _faceSize;
+            FaceDisc.Fill       = useColor ? new SolidColorBrush(faceColor) : null;
+            FaceDisc.Visibility = useColor ? Visibility.Visible : Visibility.Collapsed;
+            FaceImage.Visibility = useColor ? Visibility.Collapsed : Visibility.Visible;
+
+            double faceOpacity = Math.Clamp(_settings.FaceOpacity, 0.0, 1.0);
+            FaceDisc.Opacity  = faceOpacity;
+            FaceImage.Opacity = faceOpacity;
         }
 
         private static BitmapImage? SafeLoadBitmap(string path)
@@ -437,6 +449,14 @@ namespace OverlayClock.Views
         {
             try { return (Color)ColorConverter.ConvertFromString(hex); }
             catch { return Colors.Black; }
+        }
+
+        private static bool TryParseColor(string hex, out Color color)
+        {
+            color = default;
+            if (string.IsNullOrWhiteSpace(hex)) return false;
+            try { color = (Color)ColorConverter.ConvertFromString(hex.Trim()); return true; }
+            catch { return false; }
         }
 
         // ── Window dragging ────────────────────────────────────────────────────

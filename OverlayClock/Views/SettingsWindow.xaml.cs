@@ -54,6 +54,11 @@ namespace OverlayClock.Views
                 .Select((z, i) => (z, i))
                 .FirstOrDefault(t => t.z.Id == currentZone.Id).i;
 
+            // Face transparency and colour
+            SldFaceOpacity.Value   = _settings.FaceOpacity;
+            TxtFaceOpacityVal.Text = $"{_settings.FaceOpacity:P0}";
+            TxtFaceColor.Text      = _settings.FaceColor;
+
             // Scale
             SldScale.Value   = _settings.ScaleFactor;
             TxtScaleVal.Text = $"{_settings.ScaleFactor:P0}";
@@ -128,6 +133,12 @@ namespace OverlayClock.Views
             TxtOpacityVal.Text = $"{SldOpacity.Value:P0}";
         }
 
+        private void SldFaceOpacity_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_loading || TxtFaceOpacityVal == null) return;
+            TxtFaceOpacityVal.Text = $"{SldFaceOpacity.Value:P0}";
+        }
+
         private void SldThick_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (_loading) return;
@@ -161,6 +172,8 @@ namespace OverlayClock.Views
             // Gather all control values back into _settings
             _settings.ScaleFactor    = SldScale.Value;
             _settings.WindowOpacity  = SldOpacity.Value;
+            _settings.FaceOpacity    = SldFaceOpacity.Value;
+            _settings.FaceColor      = TxtFaceColor.Text.Trim();
             _settings.AlwaysOnTop    = ChkAlwaysOnTop.IsChecked == true;
             _settings.ShowSeconds    = ChkShowSeconds.IsChecked == true;
             _settings.ShowDate       = ChkShowDate.IsChecked == true;
