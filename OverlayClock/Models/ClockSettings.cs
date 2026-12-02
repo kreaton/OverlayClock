@@ -62,6 +62,10 @@ namespace OverlayClock.Models
         // Solid face colour (#RRGGBB or #AARRGGBB); empty = use the face image
         public string FaceColor { get; set; } = "";
 
+        // Rim drawn around the face edge; width in pixels (0 = no rim)
+        public string RimColor { get; set; } = "#1A1A1A";
+        public int RimWidth { get; set; } = 0;
+
         // ── Persistence ────────────────────────────────────────────────────────
 
         private static string SettingsPath =>

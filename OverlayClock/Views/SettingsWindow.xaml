@@ -1,6 +1,7 @@
 <Window x:Class="OverlayClock.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:OverlayClock.Views"
         Title="Overlay Clock — Settings"
         Width="480" SizeToContent="Height"
         MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
@@ -111,8 +112,8 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="44"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="Face transparency" Style="{StaticResource RowLabel}"
-                               ToolTip="Opacity of the face only; hands, ticks and date stay solid"/>
+                    <TextBlock Text="Face opacity" Style="{StaticResource RowLabel}"
+                               ToolTip="Opacity of the face only (0% = invisible, 100% = solid); hands, ticks, rim and date are unaffected"/>
                     <Slider x:Name="SldFaceOpacity" Grid.Column="1"
                             Minimum="0.0" Maximum="1.0" TickFrequency="0.05"
                             IsSnapToTickEnabled="True"
@@ -128,10 +129,36 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="Face colour" Style="{StaticResource RowLabel}"/>
-                    <TextBox x:Name="TxtFaceColor" Grid.Column="1"/>
+                    <local:ColorBox x:Name="TxtFaceColor" Grid.Column="1"/>
                 </Grid>
                 <TextBlock Text="#RRGGBB fills the face with a solid colour instead of the image. Leave empty to use the image."
                            Foreground="#777777" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"/>
+
+                <Grid Margin="0,8,0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Rim colour" Style="{StaticResource RowLabel}"/>
+                    <local:ColorBox x:Name="TxtRimColor" Grid.Column="1"/>
+                </Grid>
+
+                <Grid Margin="0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Rim width" Style="{StaticResource RowLabel}"
+                               ToolTip="Width of the rim around the face edge in pixels (0 = no rim)"/>
+                    <Slider x:Name="SldRimWidth" Grid.Column="1"
+                            Minimum="0" Maximum="9" TickFrequency="1"
+                            IsSnapToTickEnabled="True" TickPlacement="BottomRight"
+                            ValueChanged="SldRimWidth_ValueChanged"/>
+                    <TextBlock x:Name="TxtRimWidthVal" Grid.Column="2"
+                               Foreground="#555555" FontSize="11"
+                               VerticalAlignment="Center" Margin="6,0,0,0"/>
+                </Grid>
 
                 <!-- TIME SYSTEM -->
                 <TextBlock Text="TIME SYSTEM" Style="{StaticResource SectionHead}"/>
@@ -217,7 +244,7 @@
 
                 <!-- COLOURS -->
                 <TextBlock Text="COLOURS" Style="{StaticResource SectionHead}"/>
-                <TextBlock Text="Enter colours as #RRGGBB hex values."
+                <TextBlock Text="Enter colours as #RRGGBB hex values, or click the swatch to pick one."
                            Foreground="#777777" FontSize="10" Margin="0,0,0,6"/>
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -231,19 +258,22 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <TextBlock Text="Hour hand"   Style="{StaticResource RowLabel}" Grid.Row="0" Grid.Column="0"/>
-                    <TextBox x:Name="TxtHourColor"      Grid.Row="0" Grid.Column="1" Margin="0,2"/>
+                    <local:ColorBox x:Name="TxtHourColor"      Grid.Row="0" Grid.Column="1" Margin="0,2"/>
                     <TextBlock Text="Minute hand" Style="{StaticResource RowLabel}" Grid.Row="1" Grid.Column="0"/>
-                    <TextBox x:Name="TxtMinuteColor"    Grid.Row="1" Grid.Column="1" Margin="0,2"/>
+                    <local:ColorBox x:Name="TxtMinuteColor"    Grid.Row="1" Grid.Column="1" Margin="0,2"/>
                     <TextBlock Text="Second hand" Style="{StaticResource RowLabel}" Grid.Row="2" Grid.Column="0"/>
-                    <TextBox x:Name="TxtSecondColor"    Grid.Row="2" Grid.Column="1" Margin="0,2"/>
+                    <local:ColorBox x:Name="TxtSecondColor"    Grid.Row="2" Grid.Column="1" Margin="0,2"/>
                     <TextBlock Text="Major ticks" Style="{StaticResource RowLabel}" Grid.Row="3" Grid.Column="0"/>
-                    <TextBox x:Name="TxtMajorTickColor" Grid.Row="3" Grid.Column="1" Margin="0,2"/>
+                    <local:ColorBox x:Name="TxtMajorTickColor" Grid.Row="3" Grid.Column="1" Margin="0,2"/>
                     <TextBlock Text="Minor ticks" Style="{StaticResource RowLabel}" Grid.Row="4" Grid.Column="0"/>
-                    <TextBox x:Name="TxtMinorTickColor" Grid.Row="4" Grid.Column="1" Margin="0,2"/>
+                    <local:ColorBox x:Name="TxtMinorTickColor" Grid.Row="4" Grid.Column="1" Margin="0,2"/>
                     <TextBlock Text="Date"        Style="{StaticResource RowLabel}" Grid.Row="5" Grid.Column="0"/>
-                    <TextBox x:Name="TxtDateColor"      Grid.Row="5" Grid.Column="1" Margin="0,2"/>
+                    <local:ColorBox x:Name="TxtDateColor"      Grid.Row="5" Grid.Column="1" Margin="0,2"/>
+                    <TextBlock Text="Centre dot"  Style="{StaticResource RowLabel}" Grid.Row="6" Grid.Column="0"/>
+                    <local:ColorBox x:Name="TxtCenterDotColor" Grid.Row="6" Grid.Column="1" Margin="0,2"/>
                 </Grid>
 
                 <!-- HAND THICKNESS -->

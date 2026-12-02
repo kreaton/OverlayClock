@@ -123,6 +123,14 @@ namespace OverlayClock.Views
             double faceOpacity = Math.Clamp(_settings.FaceOpacity, 0.0, 1.0);
             FaceDisc.Opacity  = faceOpacity;
             FaceImage.Opacity = faceOpacity;
+
+            // Rim: a stroke drawn inside the face edge
+            int rimWidth = Math.Clamp(_settings.RimWidth, 0, 9);
+            FaceRim.Width           = _faceSize;
+            FaceRim.Height          = _faceSize;
+            FaceRim.StrokeThickness = rimWidth;
+            FaceRim.Stroke          = new SolidColorBrush(ParseColor(_settings.RimColor));
+            FaceRim.Visibility      = rimWidth > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private static BitmapImage? SafeLoadBitmap(string path)

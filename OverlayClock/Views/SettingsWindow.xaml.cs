@@ -54,10 +54,13 @@ namespace OverlayClock.Views
                 .Select((z, i) => (z, i))
                 .FirstOrDefault(t => t.z.Id == currentZone.Id).i;
 
-            // Face transparency and colour
+            // Face opacity, colour and rim
             SldFaceOpacity.Value   = _settings.FaceOpacity;
             TxtFaceOpacityVal.Text = $"{_settings.FaceOpacity:P0}";
             TxtFaceColor.Text      = _settings.FaceColor;
+            TxtRimColor.Text       = _settings.RimColor;
+            SldRimWidth.Value      = Math.Clamp(_settings.RimWidth, 0, 9);
+            TxtRimWidthVal.Text    = $"{(int)SldRimWidth.Value} px";
 
             // Scale
             SldScale.Value   = _settings.ScaleFactor;
@@ -84,6 +87,7 @@ namespace OverlayClock.Views
             TxtMajorTickColor.Text  = _settings.MajorTickColor;
             TxtMinorTickColor.Text  = _settings.MinorTickColor;
             TxtDateColor.Text       = _settings.DateColor;
+            TxtCenterDotColor.Text  = _settings.CenterDotColor;
 
             // About
             // "1.1.0+b200c56e..." - the part after + is the git commit the build was made from
@@ -139,6 +143,12 @@ namespace OverlayClock.Views
             TxtFaceOpacityVal.Text = $"{SldFaceOpacity.Value:P0}";
         }
 
+        private void SldRimWidth_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_loading || TxtRimWidthVal == null) return;
+            TxtRimWidthVal.Text = $"{(int)SldRimWidth.Value} px";
+        }
+
         private void SldThick_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (_loading) return;
@@ -174,6 +184,8 @@ namespace OverlayClock.Views
             _settings.WindowOpacity  = SldOpacity.Value;
             _settings.FaceOpacity    = SldFaceOpacity.Value;
             _settings.FaceColor      = TxtFaceColor.Text.Trim();
+            _settings.RimColor       = TxtRimColor.Text.Trim();
+            _settings.RimWidth       = (int)Math.Round(SldRimWidth.Value);
             _settings.AlwaysOnTop    = ChkAlwaysOnTop.IsChecked == true;
             _settings.ShowSeconds    = ChkShowSeconds.IsChecked == true;
             _settings.ShowDate       = ChkShowDate.IsChecked == true;
@@ -186,6 +198,7 @@ namespace OverlayClock.Views
             _settings.MajorTickColor   = TxtMajorTickColor.Text.Trim();
             _settings.MinorTickColor   = TxtMinorTickColor.Text.Trim();
             _settings.DateColor        = TxtDateColor.Text.Trim();
+            _settings.CenterDotColor   = TxtCenterDotColor.Text.Trim();
 
             _settings.HourHandThickness   = SldHourThick.Value;
             _settings.MinuteHandThickness = SldMinuteThick.Value;

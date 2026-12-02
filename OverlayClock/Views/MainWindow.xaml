@@ -50,6 +50,9 @@
                Stretch="Uniform"
                RenderOptions.BitmapScalingMode="HighQuality"/>
 
+        <!-- Rim around the face edge; not affected by face opacity -->
+        <Ellipse x:Name="FaceRim" Visibility="Collapsed" IsHitTestVisible="False"/>
+
         <!-- Overlay canvas for tick marks and hands (same size as FaceImage) -->
         <Canvas x:Name="OverlayCanvas"/>
 
