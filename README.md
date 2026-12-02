@@ -26,6 +26,8 @@ The clock face is a **replaceable image file**. Hands and tick marks are drawn o
 | **Scalable** | 10 % to 200 % of the image's native resolution |
 | **Always on top** | Toggle from the context menu or Settings |
 | **Window opacity** | 10 % to 100 % |
+| **Face transparency** | 0 % to 100 % for the face only; hands, ticks and date stay solid |
+| **Face colour** | A solid hex colour disc instead of the face image (`#AARRGGBB` for a see-through colour); leave empty to use the image |
 | **Tick marks** | Show or hide major and minor ticks, each with its own colour |
 | **Hand colours** | Separate hex colour for each hand |
 | **Hand thickness** | Separate multiplier for each hand (0.3× to 3×) |
@@ -79,6 +81,8 @@ Every push to `main` builds the app on GitHub Actions and publishes a new releas
 3. Adjust the **Scale** slider. Scale is relative to the image's pixel size.
 
 Ticks and hands are centred on the image automatically. If your face already has printed tick marks, turn off the major and minor tick marks in Settings.
+
+You don't need an image at all: enter a **Face colour** such as `#2A3B4C` and the face becomes a plain disc in that colour. Clear the field to go back to the image. The **Face transparency** slider fades whichever face is showing, so at 0 % only the hands and ticks float on your desktop.
 
 ## Time systems
 
