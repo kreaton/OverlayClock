@@ -250,6 +250,20 @@ namespace OverlayClock.Views
             DialogResult = false;
         }
 
+        // Links in the About section open in the default browser.
+        private void Link_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                // No browser registered; nothing more to do.
+            }
+            e.Handled = true;
+        }
+
         // ── Helpers ────────────────────────────────────────────────────────────
         private static int ParseInt(string s, int fallback)
         {

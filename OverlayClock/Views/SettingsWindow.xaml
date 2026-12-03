@@ -313,9 +313,19 @@
                 <TextBlock Text="ABOUT" Style="{StaticResource SectionHead}"/>
                 <TextBlock x:Name="TxtVersion" FontWeight="SemiBold"/>
                 <TextBlock x:Name="TxtRuntime" Foreground="#555555" FontSize="11" Margin="0,2,0,6"/>
-                <TextBlock Text="Created by Per Hejndorf" Foreground="#333333"/>
+                <TextBlock Foreground="#333333">
+                    <Run Text="Created by" />
+                    <Hyperlink NavigateUri="https://github.com/kreaton" RequestNavigate="Link_RequestNavigate" ToolTip="github.com/kreaton">Per Hejndorf</Hyperlink>
+                </TextBlock>
                 <TextBlock Text="Built with WPF on .NET 10, with help from Claude Code"
                            Foreground="#555555" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                <!-- Buy Me a Coffee's own button, at the height their embed code uses for the small one. -->
+                <TextBlock Margin="0,10,0,0" HorizontalAlignment="Left">
+                    <Hyperlink NavigateUri="https://www.buymeacoffee.com/phejndorf" RequestNavigate="Link_RequestNavigate" TextDecorations="{x:Null}"
+                               ToolTip="buymeacoffee.com/phejndorf" AutomationProperties.Name="Buy me a coffee">
+                        <Image Source="/Assets/bmc-button.png" Width="128" Height="36" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Hyperlink>
+                </TextBlock>
 
                 <Separator Margin="0,16,0,0"/>
 
