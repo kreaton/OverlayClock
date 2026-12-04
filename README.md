@@ -64,6 +64,8 @@ The output goes to `OverlayClock\bin\Release\net10.0-windows\win-x64\publish\`. 
 
 Every push to `main` builds the app on GitHub Actions and publishes a new release, one patch version higher than the last (`.github/workflows/release.yml`). Installed copies download it the next time they start and install it when they close, or at the start after that. To update right away, right-click → Check for updates…. You can also start a release by hand from the repository's Actions tab.
 
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each release. It is rebuilt from the commit history after every release (`.github/workflows/changelog.yml`).
+
 ## Usage
 
 | Action | How |
@@ -107,6 +109,7 @@ To use a custom system, expand **Custom time system…** in Settings and leave i
 ```
 OverlayClock.slnx
 README.md
+CHANGELOG.md                      what changed in each release (generated)
 images/
 └── banner.png                    picture at the top of this README
 OverlayClock/
