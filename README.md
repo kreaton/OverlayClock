@@ -6,7 +6,9 @@
 ![.NET 10](https://img.shields.io/badge/.NET-10-lightgrey)
 [![GitHub stars](https://img.shields.io/github/stars/kreaton/OverlayClock?style=flat&logo=github&color=yellow)](https://github.com/kreaton/OverlayClock/stargazers)
 
-⭐ If OverlayClock earns a place on your machine, [star it on GitHub](https://github.com/kreaton/OverlayClock) — it's free, made by one developer, and stars are how other people find it.
+⭐ If OverlayClock earns a place on your machine, [star it on GitHub](https://github.com/kreaton/OverlayClock) — it's free, made by one developer, and stars are how other people find it. I'd also be grateful if you <a href="https://www.buymeacoffee.com/phejndorf"><img src="https://img.shields.io/badge/buy%20me%20a%20coffee-FFDD00?style=flat&logo=buymeacoffee&logoColor=black" alt="buy me a coffee ☕" align="top"></a> to show your appreciation.
+
+⬇️ **[Download the installer](https://github.com/kreaton/OverlayClock/releases/latest/download/OverlayClock-win-Setup.exe)** · [How to install](#install)
 
 ![OverlayClock: an analog clock that floats above everything on your desktop](images/banner.png)
 
@@ -15,6 +17,15 @@
 OverlayClock puts just the dial and hands on your desktop, with no window frame around them, and keeps them above your other windows. Drag the clock anywhere and set its size and opacity to suit.
 
 The clock face is a **replaceable image file**. Hands and tick marks are drawn on top of it, so you can use any round dial graphic without recompiling. The clock can also run on 24-hour, decimal, shift or Swatch @beats time, or on a time system you define yourself. It's built with WPF on .NET 10.
+
+## Install
+
+**[Download the installer](https://github.com/kreaton/OverlayClock/releases/latest/download/OverlayClock-win-Setup.exe)** and run it. If your PC doesn't have the .NET 10 Desktop Runtime yet, the installer adds it. 
+
+The installer isn't code-signed and not many people have downloaded it yet, so expect warnings along the way.
+
+The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) shows each step, and also covers [other blockers](https://kreaton.github.io/WindowsApps/#blocked) such as Smart App Control, antivirus and work PCs.
+
 
 ## Features
 
@@ -38,14 +49,9 @@ The clock face is a **replaceable image file**. Hands and tick marks are drawn o
 | **About** | Version and credits at the bottom of the Settings window |
 | **Persisted settings** | Saved to `%APPDATA%\OverlayClock\settings.json` |
 
-## Requirements
-
-- Windows 10 or 11
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-
 ## Building and running
 
-Run these from the repository root, which contains `OverlayClock.slnx`:
+You need Windows 10 or 11 and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Run these from the repository root, which contains `OverlayClock.slnx`:
 
 ```batch
 dotnet build OverlayClock.slnx -c Release
