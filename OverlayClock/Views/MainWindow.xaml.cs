@@ -8,8 +8,6 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using OverlayClock.Models;
 using OverlayClock.Services;
-using Velopack;
-using Velopack.Sources;
 
 namespace OverlayClock.Views
 {
@@ -18,7 +16,6 @@ namespace OverlayClock.Views
         // Public GitHub repo whose releases BuildRelease.ps1 uploads to
         internal const string RepoUrl = "https://github.com/kreaton/OverlayClock";
 
-        private readonly UpdateManager _updateManager = new(new GithubSource(RepoUrl, accessToken: null, prerelease: false));
         private ClockSettings _settings = ClockSettings.Load();
         private readonly DispatcherTimer _timer = new();
 
@@ -508,7 +505,7 @@ namespace OverlayClock.Views
 
         private async void CheckForUpdates_Click(object sender, RoutedEventArgs e)
         {
-            if (!_updateManager.IsInstalled)
+            if (!Updater.IsAvailable)
             {
                 MessageBox.Show(this, "Updates are only available in the installed app.", "Update Check", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
@@ -516,23 +513,28 @@ namespace OverlayClock.Views
 
             try
             {
-                var newVersion = await _updateManager.CheckForUpdatesAsync();
-                if (newVersion == null)
+                if (await Updater.DownloadLatestAsync() is not { } update)
                 {
                     MessageBox.Show(this, "No updates available.", "Update Check", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
 
+                if (Updater.IsAnotherCopyRunning())
+                {
+                    MessageBox.Show(this,
+                        $"Version {update.Version} is ready. It installs when you close all open copies of the app.",
+                        "Update Available", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+
                 var confirm = MessageBox.Show(this,
-                    $"A new version ({newVersion.TargetFullRelease.Version}) is available. Do you want to download and install it now?",
+                    $"Version {update.Version} is ready. Do you want to restart the app and install it now?\n\nIf you choose No, it installs when you close the app.",
                     "Update Available", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (confirm != MessageBoxResult.Yes)
                     return;
 
-                await _updateManager.DownloadUpdatesAsync(newVersion);
-
-                // Install and restart once this process has exited the normal way, saving the settings
-                _updateManager.WaitExitThenApplyUpdates(newVersion);
+                // Installs once the app has closed the normal way, saving the settings
+                Updater.RestartAfterInstall();
                 Exit_Click(sender, e);
             }
             catch (Exception ex)
