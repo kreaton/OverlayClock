@@ -18,6 +18,7 @@ namespace OverlayClock.Views
 
         private ClockSettings _settings = ClockSettings.Load();
         private readonly DispatcherTimer _timer = new();
+        private readonly DispatcherTimer _updateTimer = new() { Interval = Updater.CheckInterval };
 
         // Rendered clock face size (square, in WPF device-independent pixels)
         private double _faceSize = 300;
@@ -52,6 +53,10 @@ namespace OverlayClock.Views
             _timer.Interval = TimeSpan.FromMilliseconds(200);
             _timer.Tick += (_, _) => DrawHands();
             _timer.Start();
+
+            // The app can run for weeks, so it also looks for a new version while it runs. That one is then ready when the app or Windows closes.
+            _updateTimer.Tick += (_, _) => _ = Updater.DownloadLatestAsync();
+            _updateTimer.Start();
 
             _alarmTimer.Tick += (_, _) => UpdateAlarm();
             _ringTimer.Tick  += (_, _) => RingTick();

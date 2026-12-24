@@ -26,7 +26,7 @@ The installer isn't code-signed and not many people have downloaded it yet, so e
 
 The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) shows each step, and also covers [other blockers](https://kreaton.github.io/WindowsApps/#blocked) such as Smart App Control, antivirus and work PCs.
 
-**You only need to install it once: the app updates itself.** It checks for a newer version each time it starts, downloads it in the background and installs it when you close the app, or at the next start if it was still running when you signed out.
+**You only need to install it once: the app updates itself.** It checks for a newer version each time it starts and every 6 hours while it runs, downloads it in the background and installs it when you close the app, or at the next start if it was still running when you signed out.
 
 
 ## Features

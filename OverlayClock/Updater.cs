@@ -18,6 +18,9 @@ internal static class Updater
     private static Task<VelopackAsset?> _download = Task.FromResult<VelopackAsset?>(null);
     private static bool _restartAfterInstall;
 
+    /// <summary>How often an app that stays open should call <see cref="DownloadLatestAsync"/>.</summary>
+    public static readonly TimeSpan CheckInterval = TimeSpan.FromHours(6);
+
     /// <summary>False when run from Visual Studio or a build folder: there is nothing to update then.</summary>
     public static bool IsAvailable => _manager != null;
 
