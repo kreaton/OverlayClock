@@ -11,7 +11,7 @@
         Topmost="True">
 
     <Window.ContextMenu>
-        <ContextMenu>
+        <ContextMenu Opened="ContextMenu_Opened">
             <MenuItem Header="⚙  Settings…"    Click="OpenSettings_Click" FontFamily="Segoe UI" />
             <MenuItem Header="⟳  Check for updates…" Click="CheckForUpdates_Click" FontFamily="Segoe UI" />
             <Separator/>
@@ -25,8 +25,11 @@
                 <Separator/>
                 <MenuItem Header="Custom…" Click="SetAlarmCustom_Click" FontFamily="Segoe UI"/>
             </MenuItem>
-            <MenuItem x:Name="MnuCancelAlarm" Header="✕  Cancel alarm" Click="CancelAlarm_Click"
-                      FontFamily="Segoe UI" Visibility="Collapsed"/>
+            <MenuItem x:Name="MnuPomodoro" Header="🍅  Start pomodoro" Click="Pomodoro_Click" FontFamily="Segoe UI"/>
+            <MenuItem x:Name="MnuAlarms" Header="🔔  Alarms" FontFamily="Segoe UI">
+                <!-- Filled when the menu opens; it needs an item to be a submenu -->
+                <MenuItem Header="Manage alarms…"/>
+            </MenuItem>
             <MenuItem x:Name="MnuStopAlarm" Header="🔕  Stop alarm" Click="StopAlarm_Click"
                       FontFamily="Segoe UI" Visibility="Collapsed"/>
             <Separator/>
@@ -91,8 +94,8 @@
             </Button>
         </Grid>
 
-        <!-- Alarm countdown (minutes left); shown only while an alarm is set.
-             Click it to cancel. Position and size are set in code-behind. -->
+        <!-- Countdown to the next alarm (minutes left); shown only while there is one.
+             Click it to turn that alarm off. Position and size are set in code-behind. -->
         <Grid x:Name="AlarmHost" Visibility="Collapsed">
             <Border x:Name="AlarmBadge"
                     HorizontalAlignment="Center"
@@ -100,7 +103,6 @@
                     Padding="6,1"
                     Background="#B0000000"
                     Cursor="Hand"
-                    ToolTip="Alarm countdown – click to cancel"
                     MouseLeftButtonDown="AlarmBadge_MouseLeftButtonDown">
                 <TextBlock x:Name="AlarmText"
                            FontFamily="Segoe UI"
@@ -144,10 +146,9 @@
             </Button.Style>
         </Button>
 
-        <!-- Red flash shown while the alarm rings; clicks pass through to the canvas,
+        <!-- Flash in the alarm's colour, shown while it rings; clicks pass through to the canvas,
              where a click stops the alarm. -->
         <Ellipse x:Name="FlashOverlay"
-                 Fill="Red"
                  Opacity="0"
                  IsHitTestVisible="False"
                  Visibility="Collapsed"/>

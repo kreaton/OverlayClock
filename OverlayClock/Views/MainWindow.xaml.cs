@@ -58,8 +58,7 @@ namespace OverlayClock.Views
             _updateTimer.Tick += (_, _) => _ = Updater.DownloadLatestAsync();
             _updateTimer.Start();
 
-            _alarmTimer.Tick += (_, _) => UpdateAlarm();
-            _ringTimer.Tick  += (_, _) => RingTick();
+            StartAlarms();
         }
 
         // ── Public: called by SettingsWindow after changes ─────────────────────
@@ -71,6 +70,7 @@ namespace OverlayClock.Views
             LoadFaceImage();
             RebuildStaticOverlay();
             DrawHands();
+            UpdateCountdown();
         }
 
         // ── Face image ─────────────────────────────────────────────────────────
@@ -150,10 +150,14 @@ namespace OverlayClock.Views
             catch { return null; }
         }
 
+        // Number of tick marks at the start of OverlayCanvas; the alarm dots and then the hands come after them
+        private int _staticOverlayCount;
+
         // ── Static overlay: tick marks ─────────────────────────────────────────
         private void RebuildStaticOverlay()
         {
             OverlayCanvas.Children.Clear();
+            _alarmDots.Clear();
 
             var mode         = _settings.ActiveMode();
             var majorColor   = ParseColor(_settings.MajorTickColor);
@@ -190,6 +194,7 @@ namespace OverlayClock.Views
                 };
                 OverlayCanvas.Children.Add(line);
             }
+            _staticOverlayCount = OverlayCanvas.Children.Count;
 
             // Date link on the lower part of the face
             DateHost.Visibility = _settings.ShowDate ? Visibility.Visible : Visibility.Collapsed;
@@ -232,120 +237,12 @@ namespace OverlayClock.Views
                                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
-        // ── Alarm ─────────────────────────────────────────────────────────────
-        private DateTime? _alarmEndUtc;
-        private int _alarmMinutes;
-        private readonly DispatcherTimer _alarmTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
-        private readonly DispatcherTimer _ringTimer  = new() { Interval = TimeSpan.FromMilliseconds(400) };
-
-        private void SetAlarm(int minutes)
-        {
-            StopRinging();
-            _alarmMinutes = minutes;
-            _alarmEndUtc  = DateTime.UtcNow.AddMinutes(minutes);
-            AlarmHost.Visibility      = Visibility.Visible;
-            MnuCancelAlarm.Visibility = Visibility.Visible;
-            UpdateAlarm();
-            _alarmTimer.Start();
-        }
-
-        private void CancelAlarm()
-        {
-            _alarmTimer.Stop();
-            _alarmEndUtc = null;
-            AlarmHost.Visibility      = Visibility.Collapsed;
-            MnuCancelAlarm.Visibility = Visibility.Collapsed;
-        }
-
-        private void UpdateAlarm()
-        {
-            if (_alarmEndUtc is not { } end) return;
-
-            var left = end - DateTime.UtcNow;
-            if (left <= TimeSpan.Zero)
-            {
-                CancelAlarm();
-                RingAlarm();
-                return;
-            }
-
-            // Whole minutes, rounded up, so "1 min" means under a minute is left
-            int mins = (int)Math.Ceiling(left.TotalMinutes);
-            AlarmText.Text = $"⏰ {mins} min";
-        }
-
-        // Ringing: beep and flash the face red until clicked, or for at most RingDuration
-        private static readonly TimeSpan RingDuration = TimeSpan.FromSeconds(60);
-        private DateTime _ringStartUtc;
-        private bool _flashOn;
-        private bool IsRinging => _ringTimer.IsEnabled;
-
-        private void RingAlarm()
-        {
-            _ringStartUtc = DateTime.UtcNow;
-            _flashOn = false;
-            FlashOverlay.Width  = _faceSize;
-            FlashOverlay.Height = _faceSize;
-            FlashOverlay.Visibility = Visibility.Visible;
-            MnuStopAlarm.Visibility = Visibility.Visible;
-            _ringTimer.Start();
-            RingTick();
-        }
-
-        private void RingTick()
-        {
-            if (DateTime.UtcNow - _ringStartUtc > RingDuration)
-            {
-                StopRinging();
-                return;
-            }
-
-            _flashOn = !_flashOn;
-            FlashOverlay.Opacity = _flashOn ? 0.6 : 0;
-            if (_flashOn)
-                System.Threading.Tasks.Task.Run(() => { try { Console.Beep(1000, 250); } catch { } });
-        }
-
-        private void StopRinging()
-        {
-            _ringTimer.Stop();
-            FlashOverlay.Opacity    = 0;
-            FlashOverlay.Visibility = Visibility.Collapsed;
-            MnuStopAlarm.Visibility = Visibility.Collapsed;
-        }
-
-        private void StopAlarm_Click(object sender, RoutedEventArgs e) => StopRinging();
-
-        private void SetAlarmPreset_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is MenuItem { Tag: string tag } && int.TryParse(tag, out int minutes))
-                SetAlarm(minutes);
-        }
-
-        private void SetAlarmCustom_Click(object sender, RoutedEventArgs e)
-        {
-            var dlg = new AlarmDialog(_alarmMinutes > 0 ? _alarmMinutes : 25) { Owner = this };
-            if (dlg.ShowDialog() == true)
-                SetAlarm(dlg.Minutes);
-        }
-
-        private void CancelAlarm_Click(object sender, RoutedEventArgs e) => CancelAlarm();
-
-        private void AlarmBadge_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            e.Handled = true; // don't start a window drag
-            if (MessageBox.Show(this, "Cancel the alarm?", "Overlay Clock",
-                                MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
-                CancelAlarm();
-        }
-
         // ── Hands ─────────────────────────────────────────────────────────────
         // Tag constants so we can remove old hands before redrawing
         private const string TagHour   = "H";
         private const string TagMinute = "M";
         private const string TagSecond = "S";
         private const string TagDot    = "D";
-        private const string TagAlarm  = "A";
 
         private void DrawHands()
         {
@@ -354,7 +251,7 @@ namespace OverlayClock.Views
             {
                 var el = OverlayCanvas.Children[i];
                 var tag = (el as FrameworkElement)?.Tag as string;
-                if (tag is TagHour or TagMinute or TagSecond or TagDot or TagAlarm)
+                if (tag is TagHour or TagMinute or TagSecond or TagDot)
                     OverlayCanvas.Children.RemoveAt(i);
             }
 
@@ -363,31 +260,10 @@ namespace OverlayClock.Views
             var (hourAngle, minuteAngle, secondAngle) = mode.GetAngles(DateTime.UtcNow, tz);
 
             UpdateDate(tz);
+            UpdateAlarmDots();
 
             double r   = Centre;
             double bas = r * 0.010; // base thickness unit
-
-            // Alarm marker: a red dot on the rim where the minute hand will be when the alarm goes off
-            if (_alarmEndUtc is { } alarmEnd)
-            {
-                var (_, alarmMinuteAngle, _) = mode.GetAngles(alarmEnd, tz);
-                double aRad   = (alarmMinuteAngle - 90) * Math.PI / 180.0;
-                double aR     = Math.Max(4, r * 0.055);
-                double rimPos = r * 0.865; // middle of the tick ring
-                var alarmDot = new Ellipse
-                {
-                    Width  = aR * 2,
-                    Height = aR * 2,
-                    Fill   = Brushes.Red,
-                    Stroke = Brushes.White,
-                    StrokeThickness = Math.Max(1, r * 0.008),
-                    Tag    = TagAlarm,
-                    ToolTip = $"Alarm at {TimeZoneInfo.ConvertTimeFromUtc(alarmEnd, tz):HH:mm}"
-                };
-                Canvas.SetLeft(alarmDot, r + Math.Cos(aRad) * rimPos - aR);
-                Canvas.SetTop(alarmDot,  r + Math.Sin(aRad) * rimPos - aR);
-                OverlayCanvas.Children.Add(alarmDot);
-            }
 
             // Hour hand
             AddHand(hourAngle,
@@ -494,13 +370,14 @@ namespace OverlayClock.Views
         }
 
         // ── Context menu handlers ──────────────────────────────────────────────
-        private void OpenSettings_Click(object sender, RoutedEventArgs e)
+        private void OpenSettings_Click(object sender, RoutedEventArgs e) => ShowSettings();
+
+        private void ShowSettings(bool alarmsTab = false)
         {
-            _timer.Stop();
             var win = new SettingsWindow(_settings) { Owner = this };
+            if (alarmsTab) win.SelectAlarmsTab();
             if (win.ShowDialog() == true)
                 ApplySettings();
-            _timer.Start();
         }
 
         private void AlwaysOnTop_Click(object sender, RoutedEventArgs e)

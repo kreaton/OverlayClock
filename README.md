@@ -47,8 +47,12 @@ The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) 
 | **Hand thickness** | Separate multiplier for each hand (0.3× to 3×) |
 | **Time zone** | Any system time zone |
 | **Date** | Optional weekday, day and month on the lower part of the face, with its own colour; click it to open your calendar |
+| **Alarms** | Any number of named, coloured alarms: at a time of day (once or on chosen days) or after a countdown. Each shows as a dot on the face |
+| **Pomodoro timer** | Focus rounds, short breaks and a long break, with your own lengths; the dots show the coming phase changes |
+| **Alarm sounds** | Nine built-in sounds, your own sound file, or silent; with volume, preview and snooze |
+| **Alarm toast** | A pop-up with the alarm's name and colour, and buttons to dismiss or snooze it; the face flashes in the same colour |
 | **Settings cogwheel** | One click on the cogwheel just below the top of the face opens Settings |
-| **About** | Version and credits at the bottom of the Settings window |
+| **About** | Version and credits on the About tab in Settings |
 | **Persisted settings** | Saved to `%APPDATA%\OverlayClock\settings.json` |
 
 ## Building and running
@@ -80,10 +84,27 @@ See [CHANGELOG.md](https://github.com/kreaton/OverlayClock/blob/changelog/CHANGE
 |---|---|
 | **Move** | Left-click and drag anywhere on the clock |
 | **Settings** | Click the cogwheel, double-click the clock, or right-click → Settings… |
-| **Show the date** | Settings → Appearance → Show date on clock face |
+| **Show the date** | Settings → Face → Show date on clock face |
 | **Open your calendar** | Click the date. This starts the app Windows uses for `.ics` files, which may not open on its calendar view |
+| **Set a quick alarm** | Right-click → Set alarm. It is removed again after it goes off |
+| **Start or stop a pomodoro** | Right-click → Start pomodoro |
+| **Turn an alarm on or off** | Right-click → Alarms, and click the alarm |
+| **Add, name and colour alarms** | Settings → Alarms |
+| **Stop a ringing alarm** | Click the clock, or Dismiss on the toast |
 | **Toggle always on top** | Right-click → Always on Top |
 | **Exit** | Right-click → Exit |
+
+## Alarms
+
+Add alarms on the **Alarms** tab in Settings. Each has its own name, colour, sound and ringing time. There are three types:
+
+- **At a time of day**, once or on the weekdays you choose. The time is in the clock's own time zone.
+- **Countdown**, from 1 to 1440 minutes. It starts when you click Apply & Close.
+- **Pomodoro timer**: focus rounds with short breaks, then a long break. It stops after the long break unless you let it start over.
+
+**Reading the dots:** an alarm within the hour is a dot on the edge, where the minute hand will be when it goes off. A later one is a smaller dot further in, where the hour hand will be, and it is faded if that is more than one turn of the hour hand away. Point at a dot to see its name and time. A pomodoro shows a dot for each phase change in the coming hour, with breaks in their own colour. (With other time systems, "the hour" is one turn of the minute hand.)
+
+The clock has to be running for an alarm to go off. Alarms are saved, so they carry on after a restart. If one was due more than 5 minutes ago because the clock was closed or the PC asleep, you get a toast that says so, without sound.
 
 ## Using a custom clock face
 
@@ -125,13 +146,19 @@ OverlayClock/
 │   ├── clockface_default.png     bundled dial
 │   └── clockface_spiral.png/.xcf alternative dial and its GIMP source
 ├── Models/
+│   ├── Alarm.cs                  an alarm, countdown or pomodoro
 │   ├── ClockMode.cs              time system definitions and angle math
 │   └── ClockSettings.cs          persisted preferences
 ├── Services/
+│   ├── AlarmScheduler.cs         when alarms go off, and pomodoro phases
+│   ├── AlarmSounds.cs            built-in sounds, computed in code, and playback
 │   └── CalendarLauncher.cs       finds and opens the default calendar app
 ├── Views/
 │   ├── MainWindow.xaml/.cs       transparent overlay and rendering
-│   └── SettingsWindow.xaml/.cs   settings panel
+│   ├── MainWindow.Alarms.cs      alarm dots, menu and ringing
+│   ├── SettingsWindow.xaml/.cs   settings, in tabs
+│   ├── SettingsWindow.Alarms.cs  the Alarms tab
+│   └── ToastWindow.xaml/.cs      pop-up for an alarm that went off
 ├── App.xaml/.cs
 └── OverlayClock.csproj
 ```

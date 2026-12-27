@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -66,9 +67,17 @@ namespace OverlayClock.Models
         public string RimColor { get; set; } = "#1A1A1A";
         public int RimWidth { get; set; } = 0;
 
+        // Alarms, and what applies to all of them
+        public List<Alarm> Alarms { get; set; } = new();
+        public double AlarmVolume { get; set; } = 0.8;
+        public int SnoozeMinutes { get; set; } = 5;
+        public bool ShowAlarmDots { get; set; } = true;
+        public bool ShowAlarmCountdown { get; set; } = true;
+        public bool FlashOnAlarm { get; set; } = true;
+
         // ── Persistence ────────────────────────────────────────────────────────
 
-        private static string SettingsPath =>
+        private static string SettingsPath { get; set; } =
             Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "OverlayClock",
@@ -81,7 +90,10 @@ namespace OverlayClock.Models
                 if (File.Exists(SettingsPath))
                 {
                     var json = File.ReadAllText(SettingsPath);
-                    return JsonSerializer.Deserialize<ClockSettings>(json) ?? new ClockSettings();
+                    var settings = JsonSerializer.Deserialize<ClockSettings>(json) ?? new ClockSettings();
+                    settings.Alarms = settings.Alarms?.FindAll(a => a != null) ?? new();
+                    settings.SnoozeMinutes = Math.Clamp(settings.SnoozeMinutes, 1, 120);
+                    return settings;
                 }
             }
             catch { /* fall through to defaults */ }

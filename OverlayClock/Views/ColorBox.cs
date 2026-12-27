@@ -25,7 +25,7 @@ namespace OverlayClock.Views
             ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            _text.TextChanged += (_, _) => UpdateSwatch();
+            _text.TextChanged += (_, _) => { UpdateSwatch(); TextChanged?.Invoke(this, EventArgs.Empty); };
             SetColumn(_text, 0);
             Children.Add(_text);
 
@@ -46,13 +46,15 @@ namespace OverlayClock.Views
             UpdateSwatch();
         }
 
+        public event EventHandler? TextChanged;
+
         public string Text
         {
             get => _text.Text;
             set => _text.Text = value;
         }
 
-        private static bool TryParse(string s, out Color color)
+        internal static bool TryParse(string s, out Color color)
         {
             color = Colors.Transparent;
             if (string.IsNullOrWhiteSpace(s)) return false;

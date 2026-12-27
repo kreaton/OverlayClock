@@ -11,14 +11,17 @@ namespace OverlayClock.Views
 {
     public partial class SettingsWindow : Window
     {
-        private ClockSettings _settings;
+        private readonly ClockSettings _live;      // the settings the clock is running with
+        private ClockSettings _settings;           // the copy edited here
         private bool _loading = true;
 
         public SettingsWindow(ClockSettings settings)
         {
             InitializeComponent();
+            _live = settings;
             _settings = CloneSettings(settings);
             PopulateControls();
+            PopulateAlarms();
             _loading = false;
         }
 
@@ -45,6 +48,9 @@ namespace OverlayClock.Views
             TxtCustomMajorTicks.Text = custom.MajorTicks.ToString();
             TxtCustomMinorTicks.Text = custom.MinorTicksPerSegment.ToString();
             TxtCustomRotations.Text  = custom.RotationsPerDay.ToString();
+
+            // Expanded means "use the custom system", so without this a custom system would be lost on Apply
+            ExpCustom.IsExpanded = _settings.ClockModeIndex < 0 && _settings.CustomMode != null;
 
             // Time zones
             var zones = TimeZoneInfo.GetSystemTimeZones();
@@ -179,6 +185,8 @@ namespace OverlayClock.Views
 
         private void BtnOK_Click(object sender, RoutedEventArgs e)
         {
+            if (!ValidateAlarms()) return;
+
             // Gather all control values back into _settings
             _settings.ScaleFactor    = SldScale.Value;
             _settings.WindowOpacity  = SldOpacity.Value;
@@ -229,6 +237,7 @@ namespace OverlayClock.Views
             if (CmbTimeZone.SelectedIndex >= 0 && CmbTimeZone.SelectedIndex < zones.Length)
                 _settings.TimeZoneId = zones[CmbTimeZone.SelectedIndex].Id;
 
+            GatherAlarms(_live);
             _settings.Save();
 
             bool startWithWindows = ChkStartWithWindows.IsChecked == true;
