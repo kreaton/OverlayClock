@@ -17,6 +17,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="OverlayClock.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="Assets\clockface.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

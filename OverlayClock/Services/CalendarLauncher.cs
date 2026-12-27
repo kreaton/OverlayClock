@@ -44,7 +44,7 @@ namespace OverlayClock.Services
                 : null;
         }
 
-        private static string? ExecutableFrom(string command)
+        internal static string? ExecutableFrom(string command)
         {
             command = command.Trim();
             if (command.StartsWith('"'))

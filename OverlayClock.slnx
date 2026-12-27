@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="OverlayClock/OverlayClock.csproj" />
+  <Project Path="OverlayClock.Tests/OverlayClock.Tests.csproj" />
 </Solution>

@@ -96,7 +96,7 @@ namespace OverlayClock.Models
 
         // ── Persistence ────────────────────────────────────────────────────────
 
-        private static string SettingsPath { get; set; } =
+        internal static string SettingsPath { get; set; } =
             Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "OverlayClock",
