@@ -37,6 +37,7 @@ The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) 
 | **Multiple time systems** | 12-hour, 24-hour, Decimal 10-hour, Industrial 6-hour, Swatch @beats |
 | **Custom time system** | Define your own hours/day, minutes/hour, seconds/minute, ticks and rotations/day |
 | **Scalable** | 10 % to 200 % of the image's native resolution |
+| **Always findable** | If its monitor is gone, the clock moves to one that is there. Starting the app again shows the clock that is already running |
 | **Always on top** | Toggle from the context menu or Settings |
 | **Window opacity** | 10 % to 100 % |
 | **Face opacity** | 0 % (invisible) to 100 % (solid) for the face only; hands, ticks, rim and date stay solid |
@@ -128,17 +129,23 @@ You don't need an image at all: enter a **Face colour** such as `#2A3B4C` and th
 | Swatch @beats | 10 | 100 | 100 | 1 |
 | **Custom** | Your choice | Your choice | Your choice | Your choice |
 
-To use a custom system, expand **Custom time system…** in Settings and leave it expanded when you click OK.
+A custom system can have up to 1000 hours a day, minutes an hour and seconds a minute, 100 major ticks with 20 minor ticks between them, and 100 rotations a day. Swatch @beats is the same everywhere, so it doesn't use the clock's time zone.
+
+To use a custom system, expand **Custom time system…** in Settings and leave it expanded when you click **Apply & Close**.
 
 ## Settings file
 
-`%APPDATA%\OverlayClock\settings.json` is human-readable JSON. Edit it while the app is closed to set values outside the slider ranges, or options that aren't in the Settings window, such as `CenterDotColor`.
+`%APPDATA%\OverlayClock\settings.json` is human-readable JSON. If it can't be read, the app uses the settings from before the last save (`settings.backup.json`) and keeps the damaged file as `settings.damaged.json`. Edit it while the app is closed to set values outside the slider ranges.
 
 ## Project structure
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes the design, the components and every class.
 
 ```
 OverlayClock.slnx
 README.md
+docs/
+└── ARCHITECTURE.md               design, components and classes
 images/
 └── banner.png                    picture at the top of this README
 OverlayClock/
@@ -153,14 +160,22 @@ OverlayClock/
 ├── Services/
 │   ├── AlarmScheduler.cs         when alarms go off, and pomodoro phases
 │   ├── AlarmSounds.cs            built-in sounds, computed in code, and playback
-│   └── CalendarLauncher.cs       finds and opens the default calendar app
+│   ├── CalendarLauncher.cs       finds and opens the default calendar app
+│   ├── SingleInstance.cs         keeps a second copy from running
+│   └── StartupManager.cs         start with Windows
 ├── Views/
 │   ├── MainWindow.xaml/.cs       transparent overlay and rendering
 │   ├── MainWindow.Alarms.cs      alarm markers, menu and ringing
+│   ├── MainWindow.Position.cs    where the clock is, on one or more monitors
 │   ├── SettingsWindow.xaml/.cs   settings, in tabs
 │   ├── SettingsWindow.Alarms.cs  the Alarms tab
+│   ├── AlarmDialog.cs            asks for the minutes of a quick alarm
+│   ├── ColorBox.cs               colour field with a picker
 │   └── ToastWindow.xaml/.cs      pop-up for an alarm that went off
-├── App.xaml/.cs
+├── App.xaml/.cs                  shared colours and styles
+├── Program.cs                    entry point
+├── Updater.cs                    finds, downloads and installs updates
+├── app.manifest                  sharp drawing on every monitor
 └── OverlayClock.csproj
 ```
 

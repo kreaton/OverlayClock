@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 
 namespace OverlayClock.Models
 {
@@ -8,31 +9,55 @@ namespace OverlayClock.Models
     /// </summary>
     public class ClockMode
     {
+        /// <summary>The values a custom time system can have. More ticks than this take seconds to draw.</summary>
+        public readonly record struct Range(int Min, int Max)
+        {
+            public int Clamp(int value) => Math.Clamp(value, Min, Max);
+        }
+
+        public static readonly Range HoursPerDayRange          = new(1, 1000);
+        public static readonly Range MinutesPerHourRange       = new(1, 1000);
+        public static readonly Range SecondsPerMinuteRange     = new(1, 1000);
+        public static readonly Range MajorTicksRange           = new(1, 100);
+        public static readonly Range MinorTicksPerSegmentRange = new(0, 20);
+        public static readonly Range RotationsPerDayRange      = new(1, 100);
+
+        // Setters clamp their values because the settings file can be edited by hand
         public string Name { get; set; } = "";
         public string Description { get; set; } = "";
 
         // How many "hours" divide a full day
-        public int HoursPerDay { get; set; } = 12;
+        public int HoursPerDay { get => _hoursPerDay; set => _hoursPerDay = HoursPerDayRange.Clamp(value); }
+        private int _hoursPerDay = 12;
 
         // How many "minutes" per hour
-        public int MinutesPerHour { get; set; } = 60;
+        public int MinutesPerHour { get => _minutesPerHour; set => _minutesPerHour = MinutesPerHourRange.Clamp(value); }
+        private int _minutesPerHour = 60;
 
         // How many "seconds" per minute
-        public int SecondsPerMinute { get; set; } = 60;
+        public int SecondsPerMinute { get => _secondsPerMinute; set => _secondsPerMinute = SecondsPerMinuteRange.Clamp(value); }
+        private int _secondsPerMinute = 60;
 
         // Major tick marks (labeled) — e.g. 12 for standard, 10 for decimal
-        public int MajorTicks { get; set; } = 12;
+        public int MajorTicks { get => _majorTicks; set => _majorTicks = MajorTicksRange.Clamp(value); }
+        private int _majorTicks = 12;
 
         // Minor tick marks between each pair of major ticks
-        public int MinorTicksPerSegment { get; set; } = 4;
+        public int MinorTicksPerSegment { get => _minorTicksPerSegment; set => _minorTicksPerSegment = MinorTicksPerSegmentRange.Clamp(value); }
+        private int _minorTicksPerSegment = 4;
 
         // Whether the hour hand makes 1 or 2 rotations per day
-        public int RotationsPerDay { get; set; } = 2;
+        public int RotationsPerDay { get => _rotationsPerDay; set => _rotationsPerDay = RotationsPerDayRange.Clamp(value); }
+        private int _rotationsPerDay = 2;
+
+        // Swatch Internet Time is the same everywhere: UTC+1 all year, whatever time zone the clock is set to
+        [JsonIgnore]
+        public bool IsInternetTime { get; private init; }
 
         // Derive current hand angles from a UTC DateTime
         public (double HourAngle, double MinuteAngle, double SecondAngle) GetAngles(DateTime utcNow, TimeZoneInfo tz)
         {
-            var local = TimeZoneInfo.ConvertTimeFromUtc(utcNow, tz);
+            var local = IsInternetTime ? utcNow.AddHours(1) : TimeZoneInfo.ConvertTimeFromUtc(utcNow, tz);
             double totalSecondsInDay = 24.0 * 3600.0;
             double elapsedSeconds = local.Hour * 3600.0 + local.Minute * 60.0 + local.Second + local.Millisecond / 1000.0;
 
@@ -112,7 +137,8 @@ namespace OverlayClock.Models
         public static ClockMode Swatch() => new ClockMode
         {
             Name = "Swatch Internet Time",
-            Description = "@beats: 1000 beats per day, no time zones",
+            Description = "@beats: 1000 beats per day, the same everywhere (the time zone isn't used)",
+            IsInternetTime = true,
             HoursPerDay = 10,      // repurposed: 10 major ticks
             MinutesPerHour = 100,
             SecondsPerMinute = 100,

@@ -11,6 +11,10 @@ using OverlayClock.Services;
 
 namespace OverlayClock.Views
 {
+    /// <summary>
+    /// The clock: a transparent window with the face, ticks and hands. This file has the drawing and the menu;
+    /// MainWindow.Alarms.cs has the alarms and MainWindow.Position.cs the place on the screen.
+    /// </summary>
     public partial class MainWindow : Window
     {
         // Public GitHub repo whose releases BuildRelease.ps1 uploads to
@@ -41,8 +45,6 @@ namespace OverlayClock.Views
         {
             InitializeComponent();
 
-            Left = _settings.WindowLeft;
-            Top  = _settings.WindowTop;
             Opacity = _settings.WindowOpacity;
             Topmost = _settings.AlwaysOnTop;
 
@@ -57,6 +59,21 @@ namespace OverlayClock.Views
             _updateTimer.Start();
 
             StartAlarms();
+
+            SingleInstance.OnShowRequested(() => Dispatcher.BeginInvoke(ShowYourself));
+
+            // By now the window has its final size and place, which decide whether it can be seen
+            ContentRendered += (_, _) =>
+            {
+                BringOnScreen();
+                ReportSettingsProblem();
+            };
+        }
+
+        private void ReportSettingsProblem()
+        {
+            if (ClockSettings.LoadProblem is { } problem)
+                MessageBox.Show(this, problem, "Overlay Clock", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         // ── Public: called by SettingsWindow after changes ─────────────────────
@@ -379,15 +396,8 @@ namespace OverlayClock.Views
                 OpenSettings_Click(sender, e);
                 return;
             }
-            DragMove();
-        }
-
-        protected override void OnLocationChanged(EventArgs e)
-        {
-            base.OnLocationChanged(e);
-            _settings.WindowLeft = Left;
-            _settings.WindowTop  = Top;
-            _settings.Save();
+            DragMove();          // returns when the button is released
+            SavePosition();
         }
 
         // ── Context menu handlers ──────────────────────────────────────────────

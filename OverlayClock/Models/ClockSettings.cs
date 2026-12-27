@@ -3,16 +3,22 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace OverlayClock.Models
 {
+    /// <summary>How alarms are marked on the clock face.</summary>
     [JsonConverter(typeof(JsonStringEnumConverter<AlarmMarkerStyle>))]
     public enum AlarmMarkerStyle { Dots, Lines }
 
-    // How the face colour blends into the second one; the order matches the list in SettingsWindow
+    /// <summary>How the face colour blends into the second one. The order matches the list in SettingsWindow.</summary>
     [JsonConverter(typeof(JsonStringEnumConverter<FaceGradient>))]
     public enum FaceGradient { None, TopToBottom, LeftToRight, Diagonal, CentreToEdge }
 
+    /// <summary>
+    /// All preferences and alarms, saved as one JSON file. The clock draws from one of these; the Settings window
+    /// edits a copy. See docs/ARCHITECTURE.md for how the file is saved and recovered.
+    /// </summary>
     public class ClockSettings
     {
         // Path to the clock face image (PNG/JPG)
@@ -96,21 +102,66 @@ namespace OverlayClock.Models
                 "OverlayClock",
                 "settings.json");
 
+        // The settings before the last save, used if the file turns out to be damaged
+        private static string BackupPath => Path.ChangeExtension(SettingsPath, ".backup.json");
+
+        private static readonly JsonSerializerOptions ReadOptions = new()
+        {
+            // Easy to get wrong when editing by hand
+            AllowTrailingCommas = true,
+            ReadCommentHandling = JsonCommentHandling.Skip
+        };
+        private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
+
+        // False while the file on disk is damaged, so that it never replaces the backup
+        private static bool _fileIsGood;
+
+        /// <summary>What to tell the user if the settings file was damaged when the app started; otherwise null.</summary>
+        public static string? LoadProblem { get; private set; }
+
         public static ClockSettings Load()
         {
-            try
+            if (!File.Exists(SettingsPath)) return new ClockSettings();
+            if (TryRead(SettingsPath) is { } settings)
             {
-                if (File.Exists(SettingsPath))
+                _fileIsGood = true;
+                return settings;
+            }
+
+            // Keep the damaged file, because the next save overwrites it
+            _fileIsGood = false;
+            var damagedPath = Path.ChangeExtension(SettingsPath, ".damaged.json");
+            bool kept = true;
+            try { File.Copy(SettingsPath, damagedPath, overwrite: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { kept = false; }
+
+            var backup = TryRead(BackupPath);
+            LoadProblem = "The settings file couldn't be read. "
+                + (backup != null ? "Your previous settings and alarms are used instead." : "The default settings are used instead.")
+                + (kept ? $"\n\nThe damaged file was kept as:\n{damagedPath}" : "");
+            return backup ?? new ClockSettings();
+        }
+
+        private static ClockSettings? TryRead(string path)
+        {
+            for (int attempt = 1; ; attempt++)
+            {
+                try
                 {
-                    var json = File.ReadAllText(SettingsPath);
-                    var settings = JsonSerializer.Deserialize<ClockSettings>(json) ?? new ClockSettings();
+                    if (JsonSerializer.Deserialize<ClockSettings>(File.ReadAllText(path), ReadOptions) is not { } settings) return null;
                     settings.Alarms = settings.Alarms?.FindAll(a => a != null) ?? new();
                     settings.SnoozeMinutes = Math.Clamp(settings.SnoozeMinutes, 1, 120);
                     return settings;
                 }
+                catch (IOException) when (attempt < 5 && File.Exists(path))
+                {
+                    Thread.Sleep(50);      // in use by another program, such as a backup or virus scanner
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+                {
+                    return null;
+                }
             }
-            catch { /* fall through to defaults */ }
-            return new ClockSettings();
         }
 
         public void Save()
@@ -118,8 +169,18 @@ namespace OverlayClock.Models
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-                var json = JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
-                File.WriteAllText(SettingsPath, json);
+
+                // Written in full before it replaces the old file, so a crash or power cut can't leave half a file
+                var newPath = SettingsPath + ".new";
+                using (var stream = File.Create(newPath))
+                {
+                    JsonSerializer.Serialize(stream, this, WriteOptions);
+                    stream.Flush(flushToDisk: true);
+                }
+
+                if (_fileIsGood && File.Exists(SettingsPath)) File.Copy(SettingsPath, BackupPath, overwrite: true);
+                File.Move(newPath, SettingsPath, overwrite: true);
+                _fileIsGood = true;
             }
             catch { /* ignore save errors */ }
         }

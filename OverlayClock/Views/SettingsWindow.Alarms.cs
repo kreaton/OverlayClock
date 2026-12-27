@@ -72,21 +72,12 @@ namespace OverlayClock.Views
                 if (SelectedAlarm == null || box.Tag is AlarmKind kind && kind != SelectedAlarm.Kind) continue;
                 binding.UpdateSource();
                 if (Validation.GetHasError(box))
-                    return Refuse(box, $"{SelectedAlarm.Name}: {Validation.GetErrors(box)[0].ErrorContent}");
+                    return Refuse(TabAlarms, box, $"{SelectedAlarm.Name}: {Validation.GetErrors(box)[0].ErrorContent}");
             }
 
             if (!int.TryParse(TxtSnooze.Text, out int snooze) || snooze is < 1 or > 120)
-                return Refuse(TxtSnooze, "Snooze: enter a whole number from 1 to 120.");
+                return Refuse(TabAlarms, TxtSnooze, "Snooze: enter a whole number from 1 to 120.");
             return true;
-
-            bool Refuse(TextBox box, string message)
-            {
-                SelectAlarmsTab();
-                MessageBox.Show(this, message, "Overlay Clock", MessageBoxButton.OK, MessageBoxImage.Warning);
-                box.Focus();
-                box.SelectAll();
-                return false;
-            }
         }
 
         private void GatherAlarms(ClockSettings live)
@@ -259,6 +250,7 @@ namespace OverlayClock.Views
                 : new ValidationResult(false, "Enter a time from 00:00 to 23:59, such as 07:30.");
     }
 
+    /// <summary>A time to text such as 07:30, and back.</summary>
     public sealed class TimeConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>

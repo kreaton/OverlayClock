@@ -7,12 +7,15 @@ using System.Text.Json.Serialization;
 
 namespace OverlayClock.Models
 {
+    /// <summary>What decides when an alarm goes off.</summary>
     [JsonConverter(typeof(JsonStringEnumConverter<AlarmKind>))]
     public enum AlarmKind { TimeOfDay, Countdown, Pomodoro }
 
+    /// <summary>The part of a pomodoro that is running.</summary>
     [JsonConverter(typeof(JsonStringEnumConverter<PomodoroPhase>))]
     public enum PomodoroPhase { Focus, ShortBreak, LongBreak }
 
+    /// <summary>The days an alarm repeats on; None = once.</summary>
     [Flags]
     [JsonConverter(typeof(JsonStringEnumConverter<AlarmDays>))]
     public enum AlarmDays

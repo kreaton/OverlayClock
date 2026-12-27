@@ -330,6 +330,10 @@ namespace OverlayClock.Views
                     SetEnabled(running, false);
             };
             toast.SizeChanged += (_, _) => ArrangeToasts();
+
+            // Opens on the main monitor, so it gets that one's scaling
+            toast.Left = SystemParameters.WorkArea.Right - toast.Width - 8;
+            toast.Top  = SystemParameters.WorkArea.Top;
             toast.Show();
 
             if (ring.IsRinging && !_ringTimer.IsEnabled)

@@ -1,8 +1,10 @@
 using System;
+using OverlayClock.Services;
 using Velopack;
 
 namespace OverlayClock
 {
+    /// <summary>Entry point. The order of the steps in Main matters.</summary>
     internal static class Program
     {
         [STAThread]
@@ -14,6 +16,9 @@ namespace OverlayClock
             VelopackApp.Build()
                 .SetAutoApplyOnStartup(!Updater.IsAnotherCopyRunning())
                 .Run();
+
+            // Not before Velopack, whose hooks must also run while a clock is open
+            if (!SingleInstance.TryClaim()) return;
 
             // Check GitHub for a newer version in the background; it installs after the app closes.
             Updater.Start(Views.MainWindow.RepoUrl);

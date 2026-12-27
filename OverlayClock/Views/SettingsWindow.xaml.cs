@@ -3,12 +3,16 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using Microsoft.Win32;
 using OverlayClock.Models;
 using OverlayClock.Services;
 
 namespace OverlayClock.Views
 {
+    /// <summary>
+    /// Edits a copy of the settings, and saves it on Apply &amp; Close. The Alarms tab is in SettingsWindow.Alarms.cs.
+    /// </summary>
     public partial class SettingsWindow : Window
     {
         private readonly ClockSettings _live;      // the settings the clock is running with
@@ -186,6 +190,7 @@ namespace OverlayClock.Views
             {
                 _settings.ClockFaceImagePath = dlg.FileName;
                 TxtImagePath.Text = dlg.FileName;
+                ClearFaceColor();
             }
         }
 
@@ -193,11 +198,19 @@ namespace OverlayClock.Views
         {
             _settings.ClockFaceImagePath = "";
             TxtImagePath.Text = "(using built-in default face)";
+            ClearFaceColor();
+        }
+
+        // A face colour hides the image, so the image just chosen wouldn't be seen
+        private void ClearFaceColor()
+        {
+            CmbFaceGradient.SelectedIndex = (int)FaceGradient.None;
+            TxtFaceColor.Text = "";
         }
 
         private void BtnOK_Click(object sender, RoutedEventArgs e)
         {
-            if (!ValidateAlarms()) return;
+            if (!ValidateCustomMode() || !ValidateAlarms()) return;
 
             // Gather all control values back into _settings
             _settings.ScaleFactor    = SldScale.Value;
@@ -237,12 +250,12 @@ namespace OverlayClock.Views
                 {
                     Name               = "Custom",
                     Description        = "User-defined",
-                    HoursPerDay        = ParseInt(TxtCustomHours.Text, 12),
-                    MinutesPerHour     = ParseInt(TxtCustomMinutes.Text, 60),
-                    SecondsPerMinute   = ParseInt(TxtCustomSeconds.Text, 60),
-                    MajorTicks         = ParseInt(TxtCustomMajorTicks.Text, 12),
-                    MinorTicksPerSegment = ParseInt(TxtCustomMinorTicks.Text, 4),
-                    RotationsPerDay    = ParseInt(TxtCustomRotations.Text, 2)
+                    HoursPerDay        = int.Parse(TxtCustomHours.Text),
+                    MinutesPerHour     = int.Parse(TxtCustomMinutes.Text),
+                    SecondsPerMinute   = int.Parse(TxtCustomSeconds.Text),
+                    MajorTicks         = int.Parse(TxtCustomMajorTicks.Text),
+                    MinorTicksPerSegment = int.Parse(TxtCustomMinorTicks.Text),
+                    RotationsPerDay    = int.Parse(TxtCustomRotations.Text)
                 };
             }
 
@@ -288,6 +301,38 @@ namespace OverlayClock.Views
         }
 
         // ── Helpers ────────────────────────────────────────────────────────────
+        /// <summary>Shows the first invalid number of the custom time system and returns false, or returns true if all are fine.</summary>
+        private bool ValidateCustomMode()
+        {
+            if (!ExpCustom.IsExpanded) return true;      // not used
+
+            (TextBox Box, string Label, ClockMode.Range Range)[] fields =
+            [
+                (TxtCustomHours,      "Hours per day",           ClockMode.HoursPerDayRange),
+                (TxtCustomMinutes,    "Minutes per hour",        ClockMode.MinutesPerHourRange),
+                (TxtCustomSeconds,    "Seconds per minute",      ClockMode.SecondsPerMinuteRange),
+                (TxtCustomMajorTicks, "Major ticks",             ClockMode.MajorTicksRange),
+                (TxtCustomMinorTicks, "Minor ticks per segment", ClockMode.MinorTicksPerSegmentRange),
+                (TxtCustomRotations,  "Rotations per day",       ClockMode.RotationsPerDayRange)
+            ];
+            foreach (var (box, label, range) in fields)
+            {
+                if (!int.TryParse(box.Text, out int value) || value != range.Clamp(value))
+                    return Refuse(TabGeneral, box, $"{label}: enter a whole number from {range.Min} to {range.Max}.");
+            }
+            return true;
+        }
+
+        /// <summary>Shows what is wrong with a field, and goes to it. Always returns false.</summary>
+        private bool Refuse(TabItem tab, TextBox box, string message)
+        {
+            Tabs.SelectedItem = tab;
+            MessageBox.Show(this, message, "Overlay Clock", MessageBoxButton.OK, MessageBoxImage.Warning);
+            box.Focus();
+            box.SelectAll();
+            return false;
+        }
+
         private static int ParseInt(string s, int fallback)
         {
             return int.TryParse(s, out var v) && v > 0 ? v : fallback;

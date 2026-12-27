@@ -9,6 +9,7 @@
     <Nullable>enable</Nullable>
     <Platforms>AnyCPU</Platforms>
     <ApplicationIcon>Assets\clock.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>1.1.0</Version>
     <Authors>Per Hejndorf</Authors>
     <!-- Velopack's Program.Main replaces the generated WPF entry point -->
