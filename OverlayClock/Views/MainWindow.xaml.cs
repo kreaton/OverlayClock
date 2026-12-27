@@ -148,14 +148,14 @@ namespace OverlayClock.Views
             catch { return null; }
         }
 
-        // Number of tick marks at the start of OverlayCanvas; the alarm dots and then the hands come after them
+        // Number of tick marks at the start of OverlayCanvas; the alarm markers and then the hands come after them
         private int _staticOverlayCount;
 
         // ── Static overlay: tick marks ─────────────────────────────────────────
         private void RebuildStaticOverlay()
         {
             OverlayCanvas.Children.Clear();
-            _alarmDots.Clear();
+            _alarmMarkers.Clear();
 
             var mode         = _settings.ActiveMode();
             var majorColor   = ParseColor(_settings.MajorTickColor);
@@ -258,7 +258,7 @@ namespace OverlayClock.Views
             var (hourAngle, minuteAngle, secondAngle) = mode.GetAngles(DateTime.UtcNow, tz);
 
             UpdateDate(tz);
-            UpdateAlarmDots();
+            UpdateAlarmMarkers();
 
             double r   = Centre;
             double bas = r * 0.010; // base thickness unit

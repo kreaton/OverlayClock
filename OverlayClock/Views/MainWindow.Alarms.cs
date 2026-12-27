@@ -12,7 +12,7 @@ using OverlayClock.Services;
 
 namespace OverlayClock.Views
 {
-    // Alarms: the dots and countdown on the face, the context menu, and ringing with a toast
+    // Alarms: the markers and countdown on the face, the context menu, and ringing with a toast
     public partial class MainWindow
     {
         private readonly DispatcherTimer _alarmTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
@@ -51,7 +51,7 @@ namespace OverlayClock.Views
             if (changed)
             {
                 _settings.Save();
-                UpdateAlarmDots();
+                UpdateAlarmMarkers();
             }
             UpdateCountdown();
         }
@@ -84,7 +84,7 @@ namespace OverlayClock.Views
         private void AlarmsChanged()
         {
             _settings.Save();
-            UpdateAlarmDots();
+            UpdateAlarmMarkers();
             UpdateCountdown();
         }
 
@@ -187,16 +187,16 @@ namespace OverlayClock.Views
                 SetEnabled(alarm, false);
         }
 
-        // ── Dots on the face ───────────────────────────────────────────────────
-        // Kept between redraws, so their tooltips stay open
-        private readonly List<Ellipse> _alarmDots = new();
+        // ── Markers on the face ────────────────────────────────────────────────
+        // Kept between redraws, so their tooltips stay open. A dot is a rounded square, a line a narrow rectangle.
+        private readonly List<Rectangle> _alarmMarkers = new();
 
         /// <summary>
         /// Marks each alarm where a hand will be when it goes off: on the tick ring where the minute hand will be
-        /// if that is within one turn of it, otherwise as a smaller dot further in, where the hour hand will be.
-        /// Dots more than one turn of the hour hand away are faded.
+        /// if that is within one turn of it, otherwise smaller and further in, where the hour hand will be.
+        /// Markers more than one turn of the hour hand away are faded.
         /// </summary>
-        private void UpdateAlarmDots()
+        private void UpdateAlarmMarkers()
         {
             var mode = _settings.ActiveMode();
             var tz   = _settings.ActiveTimeZone();
@@ -213,54 +213,73 @@ namespace OverlayClock.Views
                     .OrderBy(m => m.Utc)
                     .ToList();
 
-            while (_alarmDots.Count > marks.Count)
+            while (_alarmMarkers.Count > marks.Count)
             {
-                OverlayCanvas.Children.Remove(_alarmDots[^1]);
-                _alarmDots.RemoveAt(_alarmDots.Count - 1);
+                OverlayCanvas.Children.Remove(_alarmMarkers[^1]);
+                _alarmMarkers.RemoveAt(_alarmMarkers.Count - 1);
             }
 
-            var placed = new List<Point>();
+            bool lines  = _settings.AlarmMarkerStyle == AlarmMarkerStyle.Lines;
+            double size = Math.Clamp(_settings.AlarmMarkerSize, 0.5, 2.0);
+
+            var placed = new List<(Point Centre, double Length, double Width)>();
             for (int i = 0; i < marks.Count; i++)
             {
                 var (alarm, utc, color) = marks[i];
                 var (hourAngle, minuteAngle, _) = mode.GetAngles(utc, tz);
                 bool soon = utc - now <= minuteTurn;
 
-                double angle  = ((soon ? minuteAngle : hourAngle) - 90) * Math.PI / 180.0;
-                double radius = Math.Max(soon ? 4 : 3, r * (soon ? 0.055 : 0.042));
-                double ring   = r * (soon ? 0.865 : 0.56);      // middle of the tick ring / just beyond the hour hand
+                // Width is measured along the rim, length towards the centre
+                double width  = lines ? Math.Max(3, r * (soon ? 0.040 : 0.032) * size)
+                                      : Math.Max(soon ? 8 : 6, r * (soon ? 0.110 : 0.084)) * size;
+                double length = lines ? Math.Max(8, r * (soon ? 0.170 : 0.120) * size) : width;
 
-                // Dots at the same place line up towards the centre
+                double degrees = (soon ? minuteAngle : hourAngle) - 90;
+                var direction  = new Vector(Math.Cos(degrees * Math.PI / 180.0), Math.Sin(degrees * Math.PI / 180.0));
+
+                // On the tick ring (further in if a large marker would stick out) / just beyond the hour hand
+                double ring = soon ? Math.Min(r * 0.865, r * 0.97 - length / 2) : r * 0.56;
+
+                // Markers at the same place line up towards the centre
                 Point centre;
                 while (true)
                 {
-                    centre = new Point(r + Math.Cos(angle) * ring, r + Math.Sin(angle) * ring);
-                    if (ring < r * 0.25 || placed.TrueForAll(p => (p - centre).Length >= radius * 1.8)) break;
-                    ring -= radius * 2;
+                    centre = new Point(r, r) + direction * ring;
+                    bool overlaps = placed.Exists(p =>
+                    {
+                        var offset = p.Centre - centre;
+                        return Math.Abs(offset * direction) < (p.Length + length) * 0.45
+                            && Math.Abs(Vector.CrossProduct(offset, direction)) < (p.Width + width) * 0.45;
+                    });
+                    if (!overlaps || ring - length < r * 0.2) break;
+                    ring -= length;
                 }
-                placed.Add(centre);
+                placed.Add((centre, length, width));
 
-                if (i == _alarmDots.Count)
+                if (i == _alarmMarkers.Count)
                 {
-                    var added = new Ellipse { Stroke = Brushes.White };
-                    _alarmDots.Add(added);
+                    var added = new Rectangle { Stroke = Brushes.White, RenderTransformOrigin = new Point(0.5, 0.5) };
+                    _alarmMarkers.Add(added);
                     // Under the hands, which are drawn last
                     OverlayCanvas.Children.Insert(_staticOverlayCount + i, added);
                 }
 
-                var dot = _alarmDots[i];
-                dot.Width  = dot.Height = radius * 2;
-                dot.StrokeThickness = Math.Max(1, r * 0.008);
-                dot.Fill    = new SolidColorBrush(ParseColor(color));
-                dot.Opacity = utc - now > hourTurn ? 0.45 : 1;
+                var marker = _alarmMarkers[i];
+                marker.Width   = length;
+                marker.Height  = width;
+                marker.RadiusX = marker.RadiusY = lines ? width * 0.3 : width / 2;
+                marker.RenderTransform = new RotateTransform(degrees);
+                marker.StrokeThickness = Math.Max(1, r * 0.008);
+                marker.Fill    = new SolidColorBrush(ParseColor(color));
+                marker.Opacity = utc - now > hourTurn ? 0.45 : 1;
 
                 var local = TimeZoneInfo.ConvertTimeFromUtc(utc, tz);
                 bool today = local.Date == TimeZoneInfo.ConvertTimeFromUtc(now, tz).Date;
                 string tip = today ? $"{alarm.Name} at {local:HH\\:mm}" : $"{alarm.Name} on {local:ddd d MMM} at {local:HH\\:mm}";
-                if (dot.ToolTip as string != tip) dot.ToolTip = tip;
+                if (marker.ToolTip as string != tip) marker.ToolTip = tip;
 
-                Canvas.SetLeft(dot, centre.X - radius);
-                Canvas.SetTop(dot,  centre.Y - radius);
+                Canvas.SetLeft(marker, centre.X - length / 2);
+                Canvas.SetTop(marker,  centre.Y - width / 2);
             }
         }
 

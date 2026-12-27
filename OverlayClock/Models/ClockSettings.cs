@@ -6,6 +6,9 @@ using System.Text.Json.Serialization;
 
 namespace OverlayClock.Models
 {
+    [JsonConverter(typeof(JsonStringEnumConverter<AlarmMarkerStyle>))]
+    public enum AlarmMarkerStyle { Dots, Lines }
+
     public class ClockSettings
     {
         // Path to the clock face image (PNG/JPG)
@@ -72,6 +75,8 @@ namespace OverlayClock.Models
         public double AlarmVolume { get; set; } = 0.8;
         public int SnoozeMinutes { get; set; } = 5;
         public bool ShowAlarmDots { get; set; } = true;
+        public AlarmMarkerStyle AlarmMarkerStyle { get; set; } = AlarmMarkerStyle.Dots;
+        public double AlarmMarkerSize { get; set; } = 1.0;      // relative to the default size
         public bool ShowAlarmCountdown { get; set; } = true;
         public bool FlashOnAlarm { get; set; } = true;
 

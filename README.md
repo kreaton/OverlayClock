@@ -47,7 +47,7 @@ The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) 
 | **Hand thickness** | Separate multiplier for each hand (0.3× to 3×) |
 | **Time zone** | Any system time zone |
 | **Date** | Optional weekday, day and month on the lower part of the face, with its own colour; click it to open your calendar |
-| **Alarms** | Any number of named, coloured alarms: at a time of day (once or on chosen days) or after a countdown. Each shows as a dot on the face |
+| **Alarms** | Any number of named, coloured alarms: at a time of day (once or on chosen days) or after a countdown. Each shows as a dot or a line on the face, in a size you choose (50 % to 200 %) |
 | **Pomodoro timer** | Focus rounds, short breaks and a long break, with your own lengths; the dots show the coming phase changes |
 | **Alarm sounds** | Nine built-in sounds, your own sound file, or silent; with volume, preview and snooze |
 | **Alarm toast** | A pop-up with the alarm's name and colour, and buttons to dismiss or snooze it; the face flashes in the same colour |
@@ -102,7 +102,7 @@ Add alarms on the **Alarms** tab in Settings. Each has its own name, colour, sou
 - **Countdown**, from 1 to 1440 minutes. It starts when you click Apply & Close.
 - **Pomodoro timer**: focus rounds with short breaks, then a long break. It stops after the long break unless you let it start over.
 
-**Reading the dots:** an alarm within the hour is a dot on the edge, where the minute hand will be when it goes off. A later one is a smaller dot further in, where the hour hand will be, and it is faded if that is more than one turn of the hour hand away. Point at a dot to see its name and time. A pomodoro shows a dot for each phase change in the coming hour, with breaks in their own colour. (With other time systems, "the hour" is one turn of the minute hand.)
+**Reading the dots:** an alarm within the hour is a dot on the edge, where the minute hand will be when it goes off. A later one is a smaller dot further in, where the hour hand will be, and it is faded if that is more than one turn of the hour hand away. Point at a dot to see its name and time. A pomodoro shows a dot for each phase change in the coming hour, with breaks in their own colour. To mark alarms with lines instead of dots, or to change the size, use the settings under **All alarms**. (With other time systems, "the hour" is one turn of the minute hand.)
 
 The clock has to be running for an alarm to go off. Alarms are saved, so they carry on after a restart. If one was due more than 5 minutes ago because the clock was closed or the PC asleep, you get a toast that says so, without sound.
 
@@ -155,7 +155,7 @@ OverlayClock/
 │   └── CalendarLauncher.cs       finds and opens the default calendar app
 ├── Views/
 │   ├── MainWindow.xaml/.cs       transparent overlay and rendering
-│   ├── MainWindow.Alarms.cs      alarm dots, menu and ringing
+│   ├── MainWindow.Alarms.cs      alarm markers, menu and ringing
 │   ├── SettingsWindow.xaml/.cs   settings, in tabs
 │   ├── SettingsWindow.Alarms.cs  the Alarms tab
 │   └── ToastWindow.xaml/.cs      pop-up for an alarm that went off

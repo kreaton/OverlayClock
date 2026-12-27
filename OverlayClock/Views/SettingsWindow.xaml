@@ -359,12 +359,33 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <CheckBox x:Name="ChkShowAlarmDots" Content="Show alarms as dots on the clock face" Margin="0,2"
-                                          ToolTip="Within the hour: on the edge, where the minute hand will be. Later: a smaller dot further in, where the hour hand will be."/>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox x:Name="ChkShowAlarmDots" Content="Show alarms on the clock face as" Margin="0,2,8,2"
+                                              ToolTip="Within the hour: on the edge, where the minute hand will be. Later: smaller and further in, where the hour hand will be."/>
+                                    <ComboBox x:Name="CmbMarkerStyle" Width="80" Padding="5,1" AutomationProperties.Name="Alarm marker style"
+                                              IsEnabled="{Binding IsChecked, ElementName=ChkShowAlarmDots}">
+                                        <ComboBoxItem Content="dots"/>
+                                        <ComboBoxItem Content="lines"/>
+                                    </ComboBox>
+                                </StackPanel>
                                 <CheckBox x:Name="ChkShowCountdown" Content="Show the minutes left to the next alarm" Margin="0,2"/>
                                 <CheckBox x:Name="ChkFlashOnAlarm" Content="Flash the clock face when an alarm goes off" Margin="0,2"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="80"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="44"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Marker size" Foreground="#333333" VerticalAlignment="Center"/>
+                                    <Slider x:Name="SldMarkerSize" Grid.Column="1" Minimum="0.5" Maximum="2" TickFrequency="0.1"
+                                            IsSnapToTickEnabled="True" ValueChanged="SldMarkerSize_ValueChanged"
+                                            IsEnabled="{Binding IsChecked, ElementName=ChkShowAlarmDots}"
+                                            AutomationProperties.Name="Alarm marker size"/>
+                                    <TextBlock x:Name="TxtMarkerSizeVal" Grid.Column="2" Foreground="#555555" FontSize="11"
+                                               VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                </Grid>
                                 <Grid Margin="0,2">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="80"/>

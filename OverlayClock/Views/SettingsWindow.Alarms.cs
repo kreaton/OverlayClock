@@ -52,6 +52,9 @@ namespace OverlayClock.Views
             TxtAlarmVolumeVal.Text      = $"{_settings.AlarmVolume:P0}";
             TxtSnooze.Text              = _settings.SnoozeMinutes.ToString();
             ChkShowAlarmDots.IsChecked  = _settings.ShowAlarmDots;
+            CmbMarkerStyle.SelectedIndex = (int)_settings.AlarmMarkerStyle;
+            SldMarkerSize.Value         = _settings.AlarmMarkerSize;
+            TxtMarkerSizeVal.Text       = $"{SldMarkerSize.Value:P0}";
             ChkShowCountdown.IsChecked  = _settings.ShowAlarmCountdown;
             ChkFlashOnAlarm.IsChecked   = _settings.FlashOnAlarm;
 
@@ -91,11 +94,19 @@ namespace OverlayClock.Views
             _settings.AlarmVolume        = SldAlarmVolume.Value;
             _settings.SnoozeMinutes      = ParseInt(TxtSnooze.Text, 5);
             _settings.ShowAlarmDots      = ChkShowAlarmDots.IsChecked == true;
+            _settings.AlarmMarkerStyle   = (AlarmMarkerStyle)CmbMarkerStyle.SelectedIndex;
+            _settings.AlarmMarkerSize    = SldMarkerSize.Value;
             _settings.ShowAlarmCountdown = ChkShowCountdown.IsChecked == true;
             _settings.FlashOnAlarm       = ChkFlashOnAlarm.IsChecked == true;
 
             _settings.Alarms = AlarmScheduler.Merge(_alarms, _originalAlarms, live.Alarms, DateTime.UtcNow,
                 _settings.ActiveTimeZone(), timeZoneChanged: _settings.TimeZoneId != live.TimeZoneId);
+        }
+
+        private void SldMarkerSize_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_loading || TxtMarkerSizeVal == null) return;
+            TxtMarkerSizeVal.Text = $"{SldMarkerSize.Value:P0}";
         }
 
         // ── List ───────────────────────────────────────────────────────────────
