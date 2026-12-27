@@ -64,6 +64,8 @@ namespace OverlayClock.Views
             SldFaceOpacity.Value   = _settings.FaceOpacity;
             TxtFaceOpacityVal.Text = $"{_settings.FaceOpacity:P0}";
             TxtFaceColor.Text      = _settings.FaceColor;
+            TxtFaceColor2.Text     = _settings.FaceColor2;
+            CmbFaceGradient.SelectedIndex = (int)_settings.FaceGradient;
             TxtRimColor.Text       = _settings.RimColor;
             SldRimWidth.Value      = Math.Clamp(_settings.RimWidth, 0, 9);
             TxtRimWidthVal.Text    = $"{(int)SldRimWidth.Value} px";
@@ -149,6 +151,16 @@ namespace OverlayClock.Views
             TxtFaceOpacityVal.Text = $"{SldFaceOpacity.Value:P0}";
         }
 
+        private void CmbFaceGradient_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            bool graded = CmbFaceGradient.SelectedIndex > 0;
+            RowFaceColor2.Visibility = graded ? Visibility.Visible : Visibility.Collapsed;
+
+            // A gradient replaces the image, so it needs a colour to start from
+            if (!_loading && graded && string.IsNullOrWhiteSpace(TxtFaceColor.Text))
+                TxtFaceColor.Text = "#FFFFFF";
+        }
+
         private void SldRimWidth_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (_loading || TxtRimWidthVal == null) return;
@@ -192,6 +204,8 @@ namespace OverlayClock.Views
             _settings.WindowOpacity  = SldOpacity.Value;
             _settings.FaceOpacity    = SldFaceOpacity.Value;
             _settings.FaceColor      = TxtFaceColor.Text.Trim();
+            _settings.FaceColor2     = TxtFaceColor2.Text.Trim();
+            _settings.FaceGradient   = (FaceGradient)CmbFaceGradient.SelectedIndex;
             _settings.RimColor       = TxtRimColor.Text.Trim();
             _settings.RimWidth       = (int)Math.Round(SldRimWidth.Value);
             _settings.AlwaysOnTop    = ChkAlwaysOnTop.IsChecked == true;

@@ -112,11 +112,11 @@ namespace OverlayClock.Views
             OverlayCanvas.Width  = _faceSize;
             OverlayCanvas.Height = _faceSize;
 
-            // Face colour replaces the image with a solid disc; opacity applies to the face only
+            // Face colour replaces the image with a solid or graded disc; opacity applies to the face only
             bool useColor = TryParseColor(_settings.FaceColor, out var faceColor);
             FaceDisc.Width      = _faceSize;
             FaceDisc.Height     = _faceSize;
-            FaceDisc.Fill       = useColor ? new SolidColorBrush(faceColor) : null;
+            FaceDisc.Fill       = useColor ? FaceBrush(faceColor) : null;
             FaceDisc.Visibility = useColor ? Visibility.Visible : Visibility.Collapsed;
             FaceImage.Visibility = useColor ? Visibility.Collapsed : Visibility.Visible;
 
@@ -131,6 +131,24 @@ namespace OverlayClock.Views
             FaceRim.StrokeThickness = rimWidth;
             FaceRim.Stroke          = new SolidColorBrush(ParseColor(_settings.RimColor));
             FaceRim.Visibility      = rimWidth > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        // The face colour alone, or graded into the second colour
+        private Brush FaceBrush(Color first)
+        {
+            if (!TryParseColor(_settings.FaceColor2, out var second))
+                return new SolidColorBrush(first);
+
+            // The diagonal ends on the circle's edge; the corners of the square lie outside the face
+            const double near = 0.146, far = 0.854;
+            return _settings.FaceGradient switch
+            {
+                FaceGradient.TopToBottom  => new LinearGradientBrush(first, second, new Point(0, 0), new Point(0, 1)),
+                FaceGradient.LeftToRight  => new LinearGradientBrush(first, second, new Point(0, 0), new Point(1, 0)),
+                FaceGradient.Diagonal     => new LinearGradientBrush(first, second, new Point(near, near), new Point(far, far)),
+                FaceGradient.CentreToEdge => new RadialGradientBrush(first, second),
+                _                         => new SolidColorBrush(first)
+            };
         }
 
         private static BitmapImage? SafeLoadBitmap(string path)

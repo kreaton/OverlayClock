@@ -238,8 +238,34 @@
                             <TextBlock Text="Face colour" Style="{StaticResource RowLabel}"/>
                             <local:ColorBox x:Name="TxtFaceColor" Grid.Column="1"/>
                         </Grid>
-                        <TextBlock Text="#RRGGBB fills the face with a solid colour instead of the image. Leave empty to use the image."
+                        <TextBlock Text="#RRGGBB fills the face with this colour instead of the image. Leave empty to use the image."
                                    Foreground="#777777" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"/>
+
+                        <Grid Margin="0,8,0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Gradient" Style="{StaticResource RowLabel}"
+                                       ToolTip="Blends the face colour gradually into the second colour"/>
+                            <!-- Same order as the FaceGradient enum -->
+                            <ComboBox x:Name="CmbFaceGradient" Grid.Column="1" AutomationProperties.Name="Face gradient"
+                                      SelectionChanged="CmbFaceGradient_SelectionChanged">
+                                <ComboBoxItem Content="None (solid colour)"/>
+                                <ComboBoxItem Content="Top to bottom"/>
+                                <ComboBoxItem Content="Left to right"/>
+                                <ComboBoxItem Content="Diagonal"/>
+                                <ComboBoxItem Content="Centre to edge"/>
+                            </ComboBox>
+                        </Grid>
+                        <Grid x:Name="RowFaceColor2" Margin="0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Second colour" Style="{StaticResource RowLabel}"/>
+                            <local:ColorBox x:Name="TxtFaceColor2" Grid.Column="1"/>
+                        </Grid>
 
                         <Grid Margin="0,8,0,2">
                             <Grid.ColumnDefinitions>

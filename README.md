@@ -41,6 +41,7 @@ The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) 
 | **Window opacity** | 10 % to 100 % |
 | **Face opacity** | 0 % (invisible) to 100 % (solid) for the face only; hands, ticks, rim and date stay solid |
 | **Face colour** | A solid hex colour disc instead of the face image (`#AARRGGBB` for a see-through colour); leave empty to use the image |
+| **Face gradient** | Blend the face colour into a second colour: top to bottom, left to right, diagonally or from the centre to the edge |
 | **Rim** | A ring around the face edge with its own colour and a width of 0 to 9 px (0 = no rim) |
 | **Tick marks** | Show or hide major and minor ticks, each with its own colour |
 | **Hand colours** | Separate hex colour for each hand |
@@ -114,7 +115,7 @@ The clock has to be running for an alarm to go off. Alarms are saved, so they ca
 
 Ticks and hands are centred on the image automatically. If your face already has printed tick marks, turn off the major and minor tick marks in Settings.
 
-You don't need an image at all: enter a **Face colour** such as `#2A3B4C` and the face becomes a plain disc in that colour. Clear the field to go back to the image. The **Face opacity** slider fades whichever face is showing, so at 0 % only the hands and ticks float on your desktop. Every colour field has a swatch button next to it that opens the Windows colour picker.
+You don't need an image at all: enter a **Face colour** such as `#2A3B4C` and the face becomes a plain disc in that colour. For a graded face, choose a **Gradient** and a **Second colour** as well. Clear the field to go back to the image. The **Face opacity** slider fades whichever face is showing, so at 0 % only the hands and ticks float on your desktop. Every colour field has a swatch button next to it that opens the Windows colour picker.
 
 ## Time systems
 

@@ -9,6 +9,10 @@ namespace OverlayClock.Models
     [JsonConverter(typeof(JsonStringEnumConverter<AlarmMarkerStyle>))]
     public enum AlarmMarkerStyle { Dots, Lines }
 
+    // How the face colour blends into the second one; the order matches the list in SettingsWindow
+    [JsonConverter(typeof(JsonStringEnumConverter<FaceGradient>))]
+    public enum FaceGradient { None, TopToBottom, LeftToRight, Diagonal, CentreToEdge }
+
     public class ClockSettings
     {
         // Path to the clock face image (PNG/JPG)
@@ -65,6 +69,10 @@ namespace OverlayClock.Models
 
         // Solid face colour (#RRGGBB or #AARRGGBB); empty = use the face image
         public string FaceColor { get; set; } = "";
+
+        // Gradient from the face colour to a second colour; needs a face colour
+        public FaceGradient FaceGradient { get; set; } = FaceGradient.None;
+        public string FaceColor2 { get; set; } = "#8A8A9A";
 
         // Rim drawn around the face edge; width in pixels (0 = no rim)
         public string RimColor { get; set; } = "#1A1A1A";
