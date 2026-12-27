@@ -26,7 +26,6 @@ namespace OverlayClock.Views
         // Centre of the clock face
         private double Centre => _faceSize / 2.0;
 
-        // ── Bindable property for context menu ────────────────────────────────
         public bool AlwaysOnTop
         {
             get => _settings.AlwaysOnTop;
@@ -41,7 +40,6 @@ namespace OverlayClock.Views
         public MainWindow()
         {
             InitializeComponent();
-            DataContext = this;
 
             Left = _settings.WindowLeft;
             Top  = _settings.WindowTop;
@@ -382,7 +380,7 @@ namespace OverlayClock.Views
 
         private void AlwaysOnTop_Click(object sender, RoutedEventArgs e)
         {
-            AlwaysOnTop = !AlwaysOnTop;
+            AlwaysOnTop = MnuAlwaysOnTop.IsChecked;      // the click has already switched the check mark
         }
 
         private async void CheckForUpdates_Click(object sender, RoutedEventArgs e)

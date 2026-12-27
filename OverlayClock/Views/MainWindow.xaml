@@ -33,8 +33,8 @@
             <MenuItem x:Name="MnuStopAlarm" Header="🔕  Stop alarm" Click="StopAlarm_Click"
                       FontFamily="Segoe UI" Visibility="Collapsed"/>
             <Separator/>
-            <MenuItem Header="📌 Always on Top" Click="AlwaysOnTop_Click"  FontFamily="Segoe UI"
-                      IsCheckable="True" IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}"/>
+            <MenuItem x:Name="MnuAlwaysOnTop" Header="📌 Always on Top" Click="AlwaysOnTop_Click"
+                      FontFamily="Segoe UI" IsCheckable="True"/>
             <Separator/>
             <MenuItem Header="✕  Exit"          Click="Exit_Click"         FontFamily="Segoe UI"/>
         </ContextMenu>

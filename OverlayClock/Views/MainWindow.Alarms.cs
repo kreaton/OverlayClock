@@ -91,6 +91,7 @@ namespace OverlayClock.Views
         // ── Context menu ───────────────────────────────────────────────────────
         private void ContextMenu_Opened(object sender, RoutedEventArgs e)
         {
+            MnuAlwaysOnTop.IsChecked = AlwaysOnTop;
             MnuStopAlarm.Visibility = IsRinging ? Visibility.Visible : Visibility.Collapsed;
 
             var pomodoro = _settings.Alarms.Find(a => a.Kind == AlarmKind.Pomodoro && a.Enabled);
