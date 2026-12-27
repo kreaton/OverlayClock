@@ -57,12 +57,12 @@ namespace OverlayClock.Views
         }
 
         // ── Setting and cancelling ─────────────────────────────────────────────
-        private void AddCountdown(string name, int minutes, string color, string sound, int ringSeconds)
+        private void AddCountdown(string name, int minutes, string color, string sound, int ringSeconds, bool showMarker = true)
         {
             var alarm = new Alarm
             {
                 Name = name, Kind = AlarmKind.Countdown, Minutes = minutes, Color = color,
-                Sound = sound, RingSeconds = ringSeconds, DeleteAfterRing = true
+                Sound = sound, RingSeconds = ringSeconds, ShowMarker = showMarker, DeleteAfterRing = true
             };
             _settings.Alarms.Add(alarm);
             AlarmScheduler.Arm(alarm, DateTime.UtcNow, _settings.ActiveTimeZone());
@@ -210,6 +210,7 @@ namespace OverlayClock.Views
             var marks = !_settings.ShowAlarmDots
                 ? []
                 : _settings.Alarms
+                    .Where(a => a.ShowMarker)
                     .SelectMany(a => AlarmScheduler.Upcoming(a, now + minuteTurn).Select(u => (Alarm: a, u.Utc, u.Color)))
                     .OrderBy(m => m.Utc)
                     .ToList();
@@ -323,7 +324,8 @@ namespace OverlayClock.Views
             {
                 Dismiss(ring);
                 if (!isPomodoro)
-                    AddCountdown(ring.Alarm.Name, _settings.SnoozeMinutes, ring.Alarm.Color, ring.Alarm.Sound, ring.Alarm.RingSeconds);
+                    AddCountdown(ring.Alarm.Name, _settings.SnoozeMinutes, ring.Alarm.Color, ring.Alarm.Sound,
+                                 ring.Alarm.RingSeconds, ring.Alarm.ShowMarker);
                 else if (_settings.Alarms.Find(a => a.Id == ring.Alarm.Id) is { Enabled: true } running)
                     SetEnabled(running, false);
             };

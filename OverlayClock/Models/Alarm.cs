@@ -60,6 +60,9 @@ namespace OverlayClock.Models
         public string Sound { get => _sound; set => Set(ref _sound, value ?? ""); }
         public int RingSeconds { get => _ringSeconds; set => Set(ref _ringSeconds, Math.Clamp(value, 1, 600)); }
 
+        /// <summary>Marks it on the clock face, if markers are shown at all.</summary>
+        public bool ShowMarker { get; set; } = true;
+
         /// <summary>Removes the alarm from the list once it has gone off (quick alarms and snoozes).</summary>
         public bool DeleteAfterRing { get; set; }
 

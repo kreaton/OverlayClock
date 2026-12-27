@@ -4,7 +4,7 @@
         xmlns:local="clr-namespace:OverlayClock.Views"
         xmlns:m="clr-namespace:OverlayClock.Models"
         Title="Overlay Clock — Settings"
-        Width="780" Height="740" MinWidth="700" MinHeight="420"
+        Width="780" Height="770" MinWidth="700" MinHeight="420"
         MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
         ResizeMode="CanResize"
         WindowStartupLocation="CenterOwner"
@@ -632,6 +632,8 @@
                                     </TextBox>
                                     <TextBlock Text="seconds" Foreground="#555555" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                 </StackPanel>
+                                <CheckBox Content="Show its marker on the clock face" IsChecked="{Binding ShowMarker}" Margin="140,3,0,3"
+                                          IsEnabled="{Binding IsChecked, ElementName=ChkShowAlarmDots}"/>
                             </StackPanel>
                         </ScrollViewer>
                     </Grid>
