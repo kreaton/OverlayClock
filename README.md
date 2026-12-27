@@ -102,7 +102,7 @@ Add alarms on the **Alarms** tab in Settings. Each has its own name, colour, sou
 - **Countdown**, from 1 to 1440 minutes. It starts when you click Apply & Close.
 - **Pomodoro timer**: focus rounds with short breaks, then a long break. It stops after the long break unless you let it start over.
 
-**Reading the dots:** an alarm within the hour is a dot on the edge, where the minute hand will be when it goes off. A later one is a smaller dot further in, where the hour hand will be, and it is faded if that is more than one turn of the hour hand away. Point at a dot to see its name and time. A pomodoro shows a dot for each phase change in the coming hour, with breaks in their own colour. To mark alarms with lines instead of dots, or to change the size, use the settings under **All alarms**. (With other time systems, "the hour" is one turn of the minute hand.)
+**Reading the dots:** an alarm within the hour is a dot on the edge, on the minute mark where the minute hand will be when it goes off (rounded to the nearest minute; the alarm itself is exact). A later one is a smaller dot further in, where the hour hand will be, and it is faded if that is more than one turn of the hour hand away. Point at a dot to see its name and time. A pomodoro shows a dot for each phase change in the coming hour, with breaks in their own colour. To mark alarms with lines instead of dots, or to change the size, use the settings under **All alarms**. (With other time systems, "the hour" is one turn of the minute hand.)
 
 The clock has to be running for an alarm to go off. Alarms are saved, so they carry on after a restart. If one was due more than 5 minutes ago because the clock was closed or the PC asleep, you get a toast that says so, without sound.
 

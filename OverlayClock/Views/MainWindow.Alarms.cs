@@ -194,6 +194,7 @@ namespace OverlayClock.Views
         /// <summary>
         /// Marks each alarm where a hand will be when it goes off: on the tick ring where the minute hand will be
         /// if that is within one turn of it, otherwise smaller and further in, where the hour hand will be.
+        /// Those on the tick ring are centred on the nearest minute mark, as an alarm rarely ends on a whole minute.
         /// Markers more than one turn of the hour hand away are faded.
         /// </summary>
         private void UpdateAlarmMarkers()
@@ -232,13 +233,17 @@ namespace OverlayClock.Views
                 // Width is measured along the rim, length towards the centre
                 double width  = lines ? Math.Max(3, r * (soon ? 0.040 : 0.032) * size)
                                       : Math.Max(soon ? 8 : 6, r * (soon ? 0.110 : 0.084)) * size;
-                double length = lines ? Math.Max(8, r * (soon ? 0.170 : 0.120) * size) : width;
+                double length = lines ? Math.Max(8, r * (soon ? 0.140 : 0.120) * size) : width;
 
-                double degrees = (soon ? minuteAngle : hourAngle) - 90;
+                double minuteStep = 360.0 / Math.Max(1, mode.MinutesPerHour);
+                double onRing     = Math.Round(minuteAngle / minuteStep) * minuteStep;
+                double degrees    = (soon ? onRing : hourAngle) - 90;
                 var direction  = new Vector(Math.Cos(degrees * Math.PI / 180.0), Math.Sin(degrees * Math.PI / 180.0));
 
-                // On the tick ring (further in if a large marker would stick out) / just beyond the hour hand
-                double ring = soon ? Math.Min(r * 0.865, r * 0.97 - length / 2) : r * 0.56;
+                // Centred on the tick mark (further in if a large marker would leave the face) / just beyond the hour hand
+                bool onMajor = Math.Abs(Math.IEEERemainder(onRing, 360.0 / Math.Max(1, mode.MajorTicks))) < 0.01;
+                double tickCentre = (TickOuter + (onMajor ? MajorTickInner : MinorTickInner)) / 2;
+                double ring = soon ? Math.Min(r * tickCentre, r - length / 2) : r * 0.56;
 
                 // Markers at the same place line up towards the centre
                 Point centre;
@@ -273,7 +278,7 @@ namespace OverlayClock.Views
                 marker.Fill    = new SolidColorBrush(ParseColor(color));
                 marker.Opacity = utc - now > hourTurn ? 0.45 : 1;
 
-                var local = TimeZoneInfo.ConvertTimeFromUtc(utc, tz);
+                var local = TimeZoneInfo.ConvertTimeFromUtc(utc.AddSeconds(30), tz);      // to the nearest minute, like the marker
                 bool today = local.Date == TimeZoneInfo.ConvertTimeFromUtc(now, tz).Date;
                 string tip = today ? $"{alarm.Name} at {local:HH\\:mm}" : $"{alarm.Name} on {local:ddd d MMM} at {local:HH\\:mm}";
                 if (marker.ToolTip as string != tip) marker.ToolTip = tip;

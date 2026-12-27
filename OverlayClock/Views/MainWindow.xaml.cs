@@ -151,6 +151,11 @@ namespace OverlayClock.Views
         // Number of tick marks at the start of OverlayCanvas; the alarm markers and then the hands come after them
         private int _staticOverlayCount;
 
+        // Where the tick marks start and end, as fractions of the face radius
+        private const double TickOuter      = 0.93;
+        private const double MajorTickInner = 0.80;
+        private const double MinorTickInner = 0.88;
+
         // ── Static overlay: tick marks ─────────────────────────────────────────
         private void RebuildStaticOverlay()
         {
@@ -173,8 +178,8 @@ namespace OverlayClock.Views
                 double angle    = 360.0 * i / totalTicks - 90.0; // -90 so 0 is at top
                 double rad      = angle * Math.PI / 180.0;
 
-                double outerR   = r * 0.93;
-                double innerR   = isMajor ? r * 0.80 : r * 0.88;
+                double outerR   = r * TickOuter;
+                double innerR   = r * (isMajor ? MajorTickInner : MinorTickInner);
                 double thick    = isMajor
                     ? Math.Max(1.5, r * 0.018)
                     : Math.Max(0.8, r * 0.010);
