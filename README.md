@@ -54,6 +54,7 @@ The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) 
 | **Alarm sounds** | Nine built-in sounds, your own sound file, or silent; with volume, preview and snooze |
 | **Alarm toast** | A pop-up with the alarm's name and colour, and buttons to dismiss or snooze it; the face flashes in the same colour |
 | **Settings cogwheel** | One click on the cogwheel just below the top of the face opens Settings |
+| **Live preview** | The clock stays in front while Settings is open and shows changes as you make them; Cancel undoes them |
 | **About** | Version and credits on the About tab in Settings |
 | **Persisted settings** | Saved to `%APPDATA%\OverlayClock\settings.json` |
 

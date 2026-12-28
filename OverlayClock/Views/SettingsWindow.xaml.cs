@@ -4,6 +4,9 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using OverlayClock.Models;
 using OverlayClock.Services;
@@ -11,7 +14,7 @@ using OverlayClock.Services;
 namespace OverlayClock.Views
 {
     /// <summary>
-    /// Edits a copy of the settings, and saves it on Apply &amp; Close. The Alarms tab is in SettingsWindow.Alarms.cs.
+    /// Edits a copy of the settings, and saves it on Apply &amp; Close. Until then the clock previews the changes. The Alarms tab is in SettingsWindow.Alarms.cs.
     /// </summary>
     public partial class SettingsWindow : Window
     {
@@ -27,6 +30,49 @@ namespace OverlayClock.Views
             PopulateControls();
             PopulateAlarms();
             _loading = false;
+            WatchForChanges();
+        }
+
+        // ── Preview on the clock ───────────────────────────────────────────────
+        private ClockSettings? _preview;      // the last one shown
+        private bool _previewQueued, _closed;
+
+        /// <summary>Raised with a copy of the settings as they would be if they were applied now.</summary>
+        public event Action<ClockSettings>? PreviewChanged;
+
+        /// <summary>True once the user has chosen Apply &amp; Close and the settings are saved.</summary>
+        public bool Applied { get; private set; }
+
+        // The events of all controls pass through the window, so a new control is previewed without extra code
+        private void WatchForChanges()
+        {
+            RoutedEventHandler changed = (_, _) => QueuePreview();
+            AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) => QueuePreview()));
+            AddHandler(RangeBase.ValueChangedEvent, new RoutedPropertyChangedEventHandler<double>((_, _) => QueuePreview()));
+            AddHandler(Selector.SelectionChangedEvent, new SelectionChangedEventHandler((_, _) => QueuePreview()));
+            AddHandler(ButtonBase.ClickEvent, changed);
+            AddHandler(Expander.ExpandedEvent, changed);
+            AddHandler(Expander.CollapsedEvent, changed);
+            // The alarm's times and numbers are taken over when the cursor leaves the field
+            AddHandler(Keyboard.LostKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((_, _) => QueuePreview()));
+            Closed += (_, _) => _closed = true;
+        }
+
+        /// <summary>Updates the preview soon; many changes at once, as when dragging a slider, give one update.</summary>
+        public void QueuePreview()
+        {
+            if (_previewQueued || _closed) return;
+            _previewQueued = true;
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+            {
+                _previewQueued = false;
+                if (_closed) return;
+                var preview = CloneSettings(_settings);
+                Gather(preview, previous: _preview ?? _settings);
+                GatherAlarms(preview, CloneSettings(new ClockSettings { Alarms = [.. _alarms] }).Alarms);
+                _preview = preview;
+                PreviewChanged?.Invoke(preview);
+            });
         }
 
         // ── Populate all controls from _settings ───────────────────────────────
@@ -212,59 +258,12 @@ namespace OverlayClock.Views
         {
             if (!ValidateCustomMode() || !ValidateAlarms()) return;
 
-            // Gather all control values back into _settings
-            _settings.ScaleFactor    = SldScale.Value;
-            _settings.WindowOpacity  = SldOpacity.Value;
-            _settings.FaceOpacity    = SldFaceOpacity.Value;
-            _settings.FaceColor      = TxtFaceColor.Text.Trim();
-            _settings.FaceColor2     = TxtFaceColor2.Text.Trim();
-            _settings.FaceGradient   = (FaceGradient)CmbFaceGradient.SelectedIndex;
-            _settings.RimColor       = TxtRimColor.Text.Trim();
-            _settings.RimWidth       = (int)Math.Round(SldRimWidth.Value);
-            _settings.AlwaysOnTop    = ChkAlwaysOnTop.IsChecked == true;
-            _settings.ShowSeconds    = ChkShowSeconds.IsChecked == true;
-            _settings.ShowDate       = ChkShowDate.IsChecked == true;
-            _settings.ShowMajorTicks = ChkShowMajor.IsChecked == true;
-            _settings.ShowMinorTicks = ChkShowMinor.IsChecked == true;
+            Gather(_settings);
+            GatherAlarms(_settings, _alarms);
 
-            _settings.HourHandColor    = TxtHourColor.Text.Trim();
-            _settings.MinuteHandColor  = TxtMinuteColor.Text.Trim();
-            _settings.SecondHandColor  = TxtSecondColor.Text.Trim();
-            _settings.MajorTickColor   = TxtMajorTickColor.Text.Trim();
-            _settings.MinorTickColor   = TxtMinorTickColor.Text.Trim();
-            _settings.DateColor        = TxtDateColor.Text.Trim();
-            _settings.CenterDotColor   = TxtCenterDotColor.Text.Trim();
-
-            _settings.HourHandThickness   = SldHourThick.Value;
-            _settings.MinuteHandThickness = SldMinuteThick.Value;
-            _settings.SecondHandThickness = SldSecondThick.Value;
-
-            // Clock mode
-            _settings.ClockModeIndex = CmbMode.SelectedIndex;
-
-            // Custom mode (only use if expander is expanded and fields have values)
-            if (ExpCustom.IsExpanded)
-            {
-                _settings.ClockModeIndex = -1;
-                _settings.CustomMode = new ClockMode
-                {
-                    Name               = "Custom",
-                    Description        = "User-defined",
-                    HoursPerDay        = int.Parse(TxtCustomHours.Text),
-                    MinutesPerHour     = int.Parse(TxtCustomMinutes.Text),
-                    SecondsPerMinute   = int.Parse(TxtCustomSeconds.Text),
-                    MajorTicks         = int.Parse(TxtCustomMajorTicks.Text),
-                    MinorTicksPerSegment = int.Parse(TxtCustomMinorTicks.Text),
-                    RotationsPerDay    = int.Parse(TxtCustomRotations.Text)
-                };
-            }
-
-            // Time zone
-            var zones = TimeZoneInfo.GetSystemTimeZones().ToArray();
-            if (CmbTimeZone.SelectedIndex >= 0 && CmbTimeZone.SelectedIndex < zones.Length)
-                _settings.TimeZoneId = zones[CmbTimeZone.SelectedIndex].Id;
-
-            GatherAlarms(_live);
+            // The clock can be dragged while this window is open
+            _settings.WindowLeft = _live.WindowLeft;
+            _settings.WindowTop  = _live.WindowTop;
             _settings.Save();
 
             bool startWithWindows = ChkStartWithWindows.IsChecked == true;
@@ -278,12 +277,77 @@ namespace OverlayClock.Views
                 }
             }
 
-            DialogResult = true;
+            Applied = true;
+            Close();
         }
+
+        /// <summary>
+        /// Puts the values of all controls except the alarms into <paramref name="target"/>. For a preview, a colour or
+        /// custom time system that is only half typed keeps its value from <paramref name="previous"/>.
+        /// </summary>
+        private void Gather(ClockSettings target, ClockSettings? previous = null)
+        {
+            target.ScaleFactor    = SldScale.Value;
+            target.WindowOpacity  = SldOpacity.Value;
+            target.FaceOpacity    = SldFaceOpacity.Value;
+            target.FaceColor      = string.IsNullOrWhiteSpace(TxtFaceColor.Text) ? "" : ColorText(TxtFaceColor, previous?.FaceColor);
+            target.FaceColor2     = ColorText(TxtFaceColor2, previous?.FaceColor2);
+            target.FaceGradient   = (FaceGradient)CmbFaceGradient.SelectedIndex;
+            target.RimColor       = ColorText(TxtRimColor, previous?.RimColor);
+            target.RimWidth       = (int)Math.Round(SldRimWidth.Value);
+            target.AlwaysOnTop    = ChkAlwaysOnTop.IsChecked == true;
+            target.ShowSeconds    = ChkShowSeconds.IsChecked == true;
+            target.ShowDate       = ChkShowDate.IsChecked == true;
+            target.ShowMajorTicks = ChkShowMajor.IsChecked == true;
+            target.ShowMinorTicks = ChkShowMinor.IsChecked == true;
+
+            target.HourHandColor    = ColorText(TxtHourColor, previous?.HourHandColor);
+            target.MinuteHandColor  = ColorText(TxtMinuteColor, previous?.MinuteHandColor);
+            target.SecondHandColor  = ColorText(TxtSecondColor, previous?.SecondHandColor);
+            target.MajorTickColor   = ColorText(TxtMajorTickColor, previous?.MajorTickColor);
+            target.MinorTickColor   = ColorText(TxtMinorTickColor, previous?.MinorTickColor);
+            target.DateColor        = ColorText(TxtDateColor, previous?.DateColor);
+            target.CenterDotColor   = ColorText(TxtCenterDotColor, previous?.CenterDotColor);
+
+            target.HourHandThickness   = SldHourThick.Value;
+            target.MinuteHandThickness = SldMinuteThick.Value;
+            target.SecondHandThickness = SldSecondThick.Value;
+
+            // Clock mode
+            target.ClockModeIndex = CmbMode.SelectedIndex;
+
+            // Custom mode (only use if expander is expanded and fields have values)
+            if (ExpCustom.IsExpanded)
+            {
+                target.ClockModeIndex = -1;
+                if (previous != null && CustomModeError() != null)
+                    target.CustomMode = previous.CustomMode;
+                else
+                    target.CustomMode = new ClockMode
+                    {
+                        Name               = "Custom",
+                        Description        = "User-defined",
+                        HoursPerDay        = int.Parse(TxtCustomHours.Text),
+                        MinutesPerHour     = int.Parse(TxtCustomMinutes.Text),
+                        SecondsPerMinute   = int.Parse(TxtCustomSeconds.Text),
+                        MajorTicks         = int.Parse(TxtCustomMajorTicks.Text),
+                        MinorTicksPerSegment = int.Parse(TxtCustomMinorTicks.Text),
+                        RotationsPerDay    = int.Parse(TxtCustomRotations.Text)
+                    };
+            }
+
+            // Time zone
+            var zones = TimeZoneInfo.GetSystemTimeZones().ToArray();
+            if (CmbTimeZone.SelectedIndex >= 0 && CmbTimeZone.SelectedIndex < zones.Length)
+                target.TimeZoneId = zones[CmbTimeZone.SelectedIndex].Id;
+        }
+
+        private static string ColorText(ColorBox box, string? previous) =>
+            previous == null || ColorBox.TryParse(box.Text, out _) ? box.Text.Trim() : previous;
 
         private void BtnCancel_Click(object sender, RoutedEventArgs e)
         {
-            DialogResult = false;
+            Close();
         }
 
         // Links in the About section open in the default browser.
@@ -305,7 +369,12 @@ namespace OverlayClock.Views
         private bool ValidateCustomMode()
         {
             if (!ExpCustom.IsExpanded) return true;      // not used
+            return CustomModeError() is not { } error || Refuse(TabGeneral, error.Box, error.Message);
+        }
 
+        /// <summary>The first invalid number of the custom time system, or null if all are fine.</summary>
+        private (TextBox Box, string Message)? CustomModeError()
+        {
             (TextBox Box, string Label, ClockMode.Range Range)[] fields =
             [
                 (TxtCustomHours,      "Hours per day",           ClockMode.HoursPerDayRange),
@@ -318,9 +387,9 @@ namespace OverlayClock.Views
             foreach (var (box, label, range) in fields)
             {
                 if (!int.TryParse(box.Text, out int value) || value != range.Clamp(value))
-                    return Refuse(TabGeneral, box, $"{label}: enter a whole number from {range.Min} to {range.Max}.");
+                    return (box, $"{label}: enter a whole number from {range.Min} to {range.Max}.");
             }
-            return true;
+            return null;
         }
 
         /// <summary>Shows what is wrong with a field, and goes to it. Always returns false.</summary>

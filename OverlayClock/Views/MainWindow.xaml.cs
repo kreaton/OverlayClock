@@ -21,6 +21,11 @@ namespace OverlayClock.Views
         internal const string RepoUrl = "https://github.com/kreaton/OverlayClock";
 
         private ClockSettings _settings = ClockSettings.Load();
+
+        // What the clock draws: _settings, or a copy with the unsaved changes while the Settings window is open
+        private ClockSettings _shown;
+        private SettingsWindow? _settingsWindow;
+
         private readonly DispatcherTimer _timer = new();
         private readonly DispatcherTimer _updateTimer = new() { Interval = Updater.CheckInterval };
 
@@ -36,7 +41,7 @@ namespace OverlayClock.Views
             set
             {
                 _settings.AlwaysOnTop = value;
-                Topmost = value;
+                UpdateTopmost();
                 _settings.Save();
             }
         }
@@ -45,9 +50,7 @@ namespace OverlayClock.Views
         {
             InitializeComponent();
 
-            Opacity = _settings.WindowOpacity;
-            Topmost = _settings.AlwaysOnTop;
-
+            _shown = _settings;
             ApplySettings();
 
             _timer.Interval = TimeSpan.FromMilliseconds(200);
@@ -76,12 +79,23 @@ namespace OverlayClock.Views
                 MessageBox.Show(this, problem, "Overlay Clock", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
-        // ── Public: called by SettingsWindow after changes ─────────────────────
-        public void ApplySettings()
+        // ── Settings ───────────────────────────────────────────────────────────
+        private void ApplySettings()
         {
             _settings = ClockSettings.Load();
-            Topmost   = _settings.AlwaysOnTop;
-            Opacity   = _settings.WindowOpacity;
+            _loadedFacePath = null;      // the picture may have been changed since
+            UpdateTopmost();
+            ShowSettingsOnClock(_settings);
+        }
+
+        // While the Settings window is open, the clock stays in front of it to show the changes
+        private void UpdateTopmost() => Topmost = _settings.AlwaysOnTop || _settingsWindow != null;
+
+        /// <summary>Draws the clock with these settings, without saving them.</summary>
+        private void ShowSettingsOnClock(ClockSettings settings)
+        {
+            _shown  = settings;
+            Opacity = settings.WindowOpacity;
             LoadFaceImage();
             RebuildStaticOverlay();
             DrawHands();
@@ -89,15 +103,21 @@ namespace OverlayClock.Views
         }
 
         // ── Face image ─────────────────────────────────────────────────────────
-        private void LoadFaceImage()
+        private string? _loadedFacePath;      // null = load it again
+        private BitmapImage? _faceBitmap;
+
+        private BitmapImage? FaceBitmap()
         {
+            // A preview draws the face again on every change, so the picture isn't read each time
+            if (_loadedFacePath == _shown.ClockFaceImagePath) return _faceBitmap;
+
             BitmapImage? bmp = null;
 
             // Try user-specified image
-            if (!string.IsNullOrWhiteSpace(_settings.ClockFaceImagePath) &&
-                System.IO.File.Exists(_settings.ClockFaceImagePath))
+            if (!string.IsNullOrWhiteSpace(_shown.ClockFaceImagePath) &&
+                System.IO.File.Exists(_shown.ClockFaceImagePath))
             {
-                bmp = SafeLoadBitmap(_settings.ClockFaceImagePath);
+                bmp = SafeLoadBitmap(_shown.ClockFaceImagePath);
             }
 
             // Fall back to bundled default
@@ -109,6 +129,14 @@ namespace OverlayClock.Views
                     bmp = SafeLoadBitmap(defaultPath);
             }
 
+            _loadedFacePath = _shown.ClockFaceImagePath;
+            return _faceBitmap = bmp;
+        }
+
+        private void LoadFaceImage()
+        {
+            var bmp = FaceBitmap();
+
             // Scale: use image pixel size as native, then apply ScaleFactor
             double nativeSize = 512; // fallback
             if (bmp != null)
@@ -117,7 +145,7 @@ namespace OverlayClock.Views
                 nativeSize = Math.Min(bmp.PixelWidth, bmp.PixelHeight);
             }
 
-            _faceSize = Math.Max(80, nativeSize * _settings.ScaleFactor);
+            _faceSize = Math.Max(80, nativeSize * _shown.ScaleFactor);
 
             // Size root canvas & image
             RootCanvas.Width  = _faceSize;
@@ -130,35 +158,35 @@ namespace OverlayClock.Views
             OverlayCanvas.Height = _faceSize;
 
             // Face colour replaces the image with a solid or graded disc; opacity applies to the face only
-            bool useColor = TryParseColor(_settings.FaceColor, out var faceColor);
+            bool useColor = TryParseColor(_shown.FaceColor, out var faceColor);
             FaceDisc.Width      = _faceSize;
             FaceDisc.Height     = _faceSize;
             FaceDisc.Fill       = useColor ? FaceBrush(faceColor) : null;
             FaceDisc.Visibility = useColor ? Visibility.Visible : Visibility.Collapsed;
             FaceImage.Visibility = useColor ? Visibility.Collapsed : Visibility.Visible;
 
-            double faceOpacity = Math.Clamp(_settings.FaceOpacity, 0.0, 1.0);
+            double faceOpacity = Math.Clamp(_shown.FaceOpacity, 0.0, 1.0);
             FaceDisc.Opacity  = faceOpacity;
             FaceImage.Opacity = faceOpacity;
 
             // Rim: a stroke drawn inside the face edge
-            int rimWidth = Math.Clamp(_settings.RimWidth, 0, 9);
+            int rimWidth = Math.Clamp(_shown.RimWidth, 0, 9);
             FaceRim.Width           = _faceSize;
             FaceRim.Height          = _faceSize;
             FaceRim.StrokeThickness = rimWidth;
-            FaceRim.Stroke          = new SolidColorBrush(ParseColor(_settings.RimColor));
+            FaceRim.Stroke          = new SolidColorBrush(ParseColor(_shown.RimColor));
             FaceRim.Visibility      = rimWidth > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // The face colour alone, or graded into the second colour
         private Brush FaceBrush(Color first)
         {
-            if (!TryParseColor(_settings.FaceColor2, out var second))
+            if (!TryParseColor(_shown.FaceColor2, out var second))
                 return new SolidColorBrush(first);
 
             // The diagonal ends on the circle's edge; the corners of the square lie outside the face
             const double near = 0.146, far = 0.854;
-            return _settings.FaceGradient switch
+            return _shown.FaceGradient switch
             {
                 FaceGradient.TopToBottom  => new LinearGradientBrush(first, second, new Point(0, 0), new Point(0, 1)),
                 FaceGradient.LeftToRight  => new LinearGradientBrush(first, second, new Point(0, 0), new Point(1, 0)),
@@ -197,9 +225,9 @@ namespace OverlayClock.Views
             OverlayCanvas.Children.Clear();
             _alarmMarkers.Clear();
 
-            var mode         = _settings.ActiveMode();
-            var majorColor   = ParseColor(_settings.MajorTickColor);
-            var minorColor   = ParseColor(_settings.MinorTickColor);
+            var mode         = _shown.ActiveMode();
+            var majorColor   = ParseColor(_shown.MajorTickColor);
+            var minorColor   = ParseColor(_shown.MinorTickColor);
 
             double r          = Centre;
             double totalTicks = mode.MajorTicks * (mode.MinorTicksPerSegment + 1);
@@ -207,8 +235,8 @@ namespace OverlayClock.Views
             for (int i = 0; i < totalTicks; i++)
             {
                 bool isMajor = (i % (mode.MinorTicksPerSegment + 1)) == 0;
-                if (isMajor && !_settings.ShowMajorTicks) continue;
-                if (!isMajor && !_settings.ShowMinorTicks) continue;
+                if (isMajor && !_shown.ShowMajorTicks) continue;
+                if (!isMajor && !_shown.ShowMinorTicks) continue;
 
                 double angle    = 360.0 * i / totalTicks - 90.0; // -90 so 0 is at top
                 double rad      = angle * Math.PI / 180.0;
@@ -235,10 +263,10 @@ namespace OverlayClock.Views
             _staticOverlayCount = OverlayCanvas.Children.Count;
 
             // Date link on the lower part of the face
-            DateHost.Visibility = _settings.ShowDate ? Visibility.Visible : Visibility.Collapsed;
+            DateHost.Visibility = _shown.ShowDate ? Visibility.Visible : Visibility.Collapsed;
             DateHost.Width      = _faceSize;
             BtnDate.FontSize    = Math.Max(9, r * 0.10);
-            BtnDate.Foreground  = new SolidColorBrush(ParseColor(_settings.DateColor));
+            BtnDate.Foreground  = new SolidColorBrush(ParseColor(_shown.DateColor));
             Canvas.SetLeft(DateHost, 0);
             Canvas.SetTop(DateHost, r * 1.40);
 
@@ -260,7 +288,7 @@ namespace OverlayClock.Views
         // ── Date ──────────────────────────────────────────────────────────────
         private void UpdateDate(TimeZoneInfo tz)
         {
-            if (!_settings.ShowDate) return;
+            if (!_shown.ShowDate) return;
 
             // Runs on every tick so the date rolls over at midnight in the chosen zone
             var text = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz).ToString("ddd d MMM");
@@ -293,8 +321,8 @@ namespace OverlayClock.Views
                     OverlayCanvas.Children.RemoveAt(i);
             }
 
-            var mode    = _settings.ActiveMode();
-            var tz      = _settings.ActiveTimeZone();
+            var mode    = _shown.ActiveMode();
+            var tz      = _shown.ActiveTimeZone();
             var (hourAngle, minuteAngle, secondAngle) = mode.GetAngles(DateTime.UtcNow, tz);
 
             UpdateDate(tz);
@@ -307,26 +335,26 @@ namespace OverlayClock.Views
             AddHand(hourAngle,
                 length: r * 0.52,
                 tailLength: r * 0.12,
-                thickness: bas * 5.5 * _settings.HourHandThickness,
-                color: ParseColor(_settings.HourHandColor),
+                thickness: bas * 5.5 * _shown.HourHandThickness,
+                color: ParseColor(_shown.HourHandColor),
                 tag: TagHour);
 
             // Minute hand
             AddHand(minuteAngle,
                 length: r * 0.76,
                 tailLength: r * 0.12,
-                thickness: bas * 3.5 * _settings.MinuteHandThickness,
-                color: ParseColor(_settings.MinuteHandColor),
+                thickness: bas * 3.5 * _shown.MinuteHandThickness,
+                color: ParseColor(_shown.MinuteHandColor),
                 tag: TagMinute);
 
             // Second hand
-            if (_settings.ShowSeconds)
+            if (_shown.ShowSeconds)
             {
                 AddHand(secondAngle,
                     length: r * 0.84,
                     tailLength: r * 0.18,
-                    thickness: bas * 1.5 * _settings.SecondHandThickness,
-                    color: ParseColor(_settings.SecondHandColor),
+                    thickness: bas * 1.5 * _shown.SecondHandThickness,
+                    color: ParseColor(_shown.SecondHandColor),
                     tag: TagSecond);
             }
 
@@ -336,7 +364,7 @@ namespace OverlayClock.Views
             {
                 Width  = dotR * 2,
                 Height = dotR * 2,
-                Fill   = new SolidColorBrush(ParseColor(_settings.CenterDotColor)),
+                Fill   = new SolidColorBrush(ParseColor(_shown.CenterDotColor)),
                 Tag    = TagDot
             };
             Canvas.SetLeft(dot, r - dotR);
@@ -405,10 +433,40 @@ namespace OverlayClock.Views
 
         private void ShowSettings(bool alarmsTab = false)
         {
-            var win = new SettingsWindow(_settings) { Owner = this };
+            if (_settingsWindow is { } open)
+            {
+                if (alarmsTab) open.SelectAlarmsTab();
+                if (open.WindowState == WindowState.Minimized) open.WindowState = WindowState.Normal;
+                open.Activate();
+                return;
+            }
+
+            // Not owned by the clock, because Windows keeps an owned window in front of its owner.
+            // Not modal either, so the clock can be dragged out of the way.
+            var win = new SettingsWindow(_settings);
+            _settingsWindow = win;
             if (alarmsTab) win.SelectAlarmsTab();
-            if (win.ShowDialog() == true)
-                ApplySettings();
+            win.SourceInitialized += (_, _) => PlaceBesideClock(win);
+            win.PreviewChanged += ShowSettingsOnClock;
+            win.Activated += (_, _) =>
+            {
+                // Again now that the app is active, because Windows can ignore it for an app in the background
+                Topmost = false;
+                UpdateTopmost();
+            };
+            win.Closed += (_, _) =>
+            {
+                _settingsWindow = null;
+                if (win.Applied)
+                {
+                    ApplySettings();
+                    return;
+                }
+                UpdateTopmost();
+                ShowSettingsOnClock(_settings);
+            };
+            UpdateTopmost();
+            win.Show();
         }
 
         private void AlwaysOnTop_Click(object sender, RoutedEventArgs e)

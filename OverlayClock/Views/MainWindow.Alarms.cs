@@ -51,6 +51,7 @@ namespace OverlayClock.Views
             if (changed)
             {
                 _settings.Save();
+                _settingsWindow?.QueuePreview();
                 UpdateAlarmMarkers();
             }
             UpdateCountdown();
@@ -84,6 +85,7 @@ namespace OverlayClock.Views
         private void AlarmsChanged()
         {
             _settings.Save();
+            _settingsWindow?.QueuePreview();
             UpdateAlarmMarkers();
             UpdateCountdown();
         }
@@ -92,6 +94,7 @@ namespace OverlayClock.Views
         private void ContextMenu_Opened(object sender, RoutedEventArgs e)
         {
             MnuAlwaysOnTop.IsChecked = AlwaysOnTop;
+            MnuAlwaysOnTop.IsEnabled = _settingsWindow == null;      // it is being edited there
             MnuStopAlarm.Visibility = IsRinging ? Visibility.Visible : Visibility.Collapsed;
 
             var pomodoro = _settings.Alarms.Find(a => a.Kind == AlarmKind.Pomodoro && a.Enabled);
@@ -159,7 +162,7 @@ namespace OverlayClock.Views
         {
             // The next one to go off; alarms at a time of day only count down during their last hour
             var now = DateTime.UtcNow;
-            _countdownAlarm = !_settings.ShowAlarmCountdown ? null : _settings.Alarms
+            _countdownAlarm = !_shown.ShowAlarmCountdown ? null : _shown.Alarms
                 .Where(a => a.Enabled && a.DueUtc != null
                             && (a.Kind != AlarmKind.TimeOfDay || a.DueUtc - now <= TimeSpan.FromHours(1)))
                 .MinBy(a => a.DueUtc);
@@ -178,7 +181,8 @@ namespace OverlayClock.Views
         private void AlarmBadge_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             e.Handled = true; // don't start a window drag
-            if (_countdownAlarm is not { } alarm) return;
+            // A preview shows copies of the alarms, and maybe new ones that aren't running yet
+            if (_countdownAlarm is not { } shown || _settings.Alarms.Find(a => a.Id == shown.Id) is not { } alarm) return;
             if (MessageBox.Show(this, $"Turn off \"{alarm.Name}\"?", "Overlay Clock",
                                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
@@ -199,17 +203,17 @@ namespace OverlayClock.Views
         /// </summary>
         private void UpdateAlarmMarkers()
         {
-            var mode = _settings.ActiveMode();
-            var tz   = _settings.ActiveTimeZone();
+            var mode = _shown.ActiveMode();
+            var tz   = _shown.ActiveTimeZone();
             var now  = DateTime.UtcNow;
             double r = Centre;
 
             var hourTurn   = TimeSpan.FromDays(1.0 / Math.Max(1, mode.RotationsPerDay));
             var minuteTurn = hourTurn / Math.Max(1, mode.HoursPerDay);
 
-            var marks = !_settings.ShowAlarmDots
+            var marks = !_shown.ShowAlarmDots
                 ? []
-                : _settings.Alarms
+                : _shown.Alarms
                     .Where(a => a.ShowMarker)
                     .SelectMany(a => AlarmScheduler.Upcoming(a, now + minuteTurn).Select(u => (Alarm: a, u.Utc, u.Color)))
                     .OrderBy(m => m.Utc)
@@ -221,8 +225,8 @@ namespace OverlayClock.Views
                 _alarmMarkers.RemoveAt(_alarmMarkers.Count - 1);
             }
 
-            bool lines  = _settings.AlarmMarkerStyle == AlarmMarkerStyle.Lines;
-            double size = Math.Clamp(_settings.AlarmMarkerSize, 0.5, 2.0);
+            bool lines  = _shown.AlarmMarkerStyle == AlarmMarkerStyle.Lines;
+            double size = Math.Clamp(_shown.AlarmMarkerSize, 0.5, 2.0);
 
             var placed = new List<(Point Centre, double Length, double Width)>();
             for (int i = 0; i < marks.Count; i++)

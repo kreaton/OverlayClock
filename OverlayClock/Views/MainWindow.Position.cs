@@ -26,6 +26,7 @@ namespace OverlayClock.Views
         protected override void OnClosed(EventArgs e)
         {
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+            _settingsWindow?.Close();
             base.OnClosed(e);
         }
 
@@ -46,7 +47,7 @@ namespace OverlayClock.Views
         {
             BringOnScreen();
             Topmost = true;
-            Topmost = _settings.AlwaysOnTop;
+            UpdateTopmost();
         }
 
         /// <summary>
@@ -84,8 +85,32 @@ namespace OverlayClock.Views
                    Math.Max(area.Top, Math.Min(window.Top, area.Bottom - height)));
         }
 
-        private void MoveTo(int x, int y) =>
-            SetWindowPos(Handle, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        /// <summary>Puts a window next to the clock on the same monitor, on the side with the most room.</summary>
+        private void PlaceBesideClock(Window window)
+        {
+            var handle = new WindowInteropHelper(window).Handle;
+            var info = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };
+            if (!GetWindowRect(Handle, out var clock)
+                || !GetMonitorInfo(MonitorFromWindow(Handle, MONITOR_DEFAULTTONEAREST), ref info)) return;
+
+            // First onto the monitor, because its scaling decides how large the window is
+            var area = info.Work;
+            MoveTo(handle, area.Left, area.Top);
+            if (!GetWindowRect(handle, out var size)) return;
+            int width = size.Right - size.Left, height = size.Bottom - size.Top;
+
+            int gap  = (int)(12 * PixelsPerUnit);
+            bool right = area.Right - clock.Right >= clock.Left - area.Left;
+            int x = right ? clock.Right + gap : clock.Left - gap - width;
+            int y = (clock.Top + clock.Bottom - height) / 2;
+            MoveTo(handle, Math.Max(area.Left, Math.Min(x, area.Right - width)),
+                           Math.Max(area.Top, Math.Min(y, area.Bottom - height)));
+        }
+
+        private void MoveTo(int x, int y) => MoveTo(Handle, x, y);
+
+        private static void MoveTo(IntPtr handle, int x, int y) =>
+            SetWindowPos(handle, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
 
         // ── Win32 ──────────────────────────────────────────────────────────────
         private const uint MONITOR_DEFAULTTONULL = 0, MONITOR_DEFAULTTONEAREST = 2;
@@ -113,6 +138,9 @@ namespace OverlayClock.Views
 
         [DllImport("user32.dll")]
         private static extern IntPtr MonitorFromPoint(POINT point, uint flags);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint flags);
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetMonitorInfoW")]
         [return: MarshalAs(UnmanagedType.Bool)]

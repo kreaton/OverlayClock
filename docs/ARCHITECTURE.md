@@ -10,7 +10,7 @@ The ideas behind it:
 
 - **The clock is a transparent window without a frame.** WPF's `AllowsTransparency` makes everything outside the face see-through.
 - **A clock is only angles.** `ClockMode` turns a time into three hand angles from the fraction of the day that has passed. All time systems, including custom ones, use the same calculation.
-- **Settings are one object, saved as one file.** The clock draws from `ClockSettings`. The Settings window edits a copy, so Cancel only has to throw the copy away.
+- **Settings are one object, saved as one file.** The clock draws from `ClockSettings`. The Settings window edits a copy, so Cancel only has to throw the copy away. Until then the clock draws from a second copy with the unsaved changes.
 - **The alarm rules know nothing about windows or timers.** `AlarmScheduler` is given the current time by its caller, so any date or time zone can be tested without waiting.
 - **Times are kept in UTC.** They are converted to the clock's time zone only to be shown, or to find the next alarm at a time of day.
 - **Views are plain code-behind.** With one main window and one settings window, view models would add more than they save. Only the alarm editor uses data binding.
@@ -83,6 +83,12 @@ Everything is sized relative to the face radius, so it scales with the clock. Th
 Windows' own pixel positions are used, because WPF's depend on the scaling of the monitor a window is on. The app is per-monitor aware (`app.manifest`), so the clock is drawn sharply on each one.
 
 The position is saved when the user has finished dragging. If the middle of the clock is on no screen, at the start or after a monitor was disconnected, the clock moves to the nearest one. That move isn't saved, so the clock goes back when the monitor returns.
+
+### Previewing settings
+
+The Settings window isn't owned by the clock, because Windows always keeps an owned window in front of its owner. It opens beside the clock, which stays on top of all windows until it closes. It isn't modal, so the clock can be dragged.
+
+`SettingsWindow` listens for the changes of all its controls in one place and raises `PreviewChanged` with a copy of the settings as they would be if applied now. `MainWindow` draws from that copy (`_shown`), while alarms and saving keep using the real settings (`_settings`). A colour or number that is only half typed keeps its last valid value.
 
 ### Settings file
 
@@ -165,7 +171,7 @@ Every push to `main` publishes a release (see [Releases](../README.md#releases))
 
 | To add | Change |
 |---|---|
-| A setting | A property with a default in `ClockSettings`; a control in `SettingsWindow.xaml`; `PopulateControls` and `BtnOK_Click` in `SettingsWindow` |
+| A setting | A property with a default in `ClockSettings`; a control in `SettingsWindow.xaml`; `PopulateControls` and `Gather` in `SettingsWindow` |
 | A time system | A preset in `ClockMode`, at the end of `AllPresets`, because the settings file stores its number |
 | A built-in sound | An entry in `AlarmSounds.Sounds` |
 | A face gradient | `FaceGradient`, `FaceBrush` in `MainWindow`, and the list in `SettingsWindow.xaml`, in the same order as the enum |

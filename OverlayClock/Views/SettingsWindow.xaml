@@ -7,7 +7,7 @@
         Width="780" Height="770" MinWidth="700" MinHeight="420"
         MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
         ResizeMode="CanResize"
-        WindowStartupLocation="CenterOwner"
+        WindowStartupLocation="Manual"
         Background="#F3F3F3"
         Foreground="#111111"
         FontFamily="Segoe UI"

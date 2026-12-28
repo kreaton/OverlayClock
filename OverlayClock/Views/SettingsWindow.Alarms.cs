@@ -80,18 +80,19 @@ namespace OverlayClock.Views
             return true;
         }
 
-        private void GatherAlarms(ClockSettings live)
+        /// <summary>Puts the values of the Alarms tab into <paramref name="target"/>. Schedules the edited alarms, so a preview passes copies.</summary>
+        private void GatherAlarms(ClockSettings target, IEnumerable<Alarm> edited)
         {
-            _settings.AlarmVolume        = SldAlarmVolume.Value;
-            _settings.SnoozeMinutes      = ParseInt(TxtSnooze.Text, 5);
-            _settings.ShowAlarmDots      = ChkShowAlarmDots.IsChecked == true;
-            _settings.AlarmMarkerStyle   = (AlarmMarkerStyle)CmbMarkerStyle.SelectedIndex;
-            _settings.AlarmMarkerSize    = SldMarkerSize.Value;
-            _settings.ShowAlarmCountdown = ChkShowCountdown.IsChecked == true;
-            _settings.FlashOnAlarm       = ChkFlashOnAlarm.IsChecked == true;
+            target.AlarmVolume        = SldAlarmVolume.Value;
+            target.SnoozeMinutes      = ParseInt(TxtSnooze.Text, 5);
+            target.ShowAlarmDots      = ChkShowAlarmDots.IsChecked == true;
+            target.AlarmMarkerStyle   = (AlarmMarkerStyle)CmbMarkerStyle.SelectedIndex;
+            target.AlarmMarkerSize    = SldMarkerSize.Value;
+            target.ShowAlarmCountdown = ChkShowCountdown.IsChecked == true;
+            target.FlashOnAlarm       = ChkFlashOnAlarm.IsChecked == true;
 
-            _settings.Alarms = AlarmScheduler.Merge(_alarms, _originalAlarms, live.Alarms, DateTime.UtcNow,
-                _settings.ActiveTimeZone(), timeZoneChanged: _settings.TimeZoneId != live.TimeZoneId);
+            target.Alarms = AlarmScheduler.Merge(edited, _originalAlarms, _live.Alarms, DateTime.UtcNow,
+                target.ActiveTimeZone(), timeZoneChanged: target.TimeZoneId != _live.TimeZoneId);
         }
 
         private void SldMarkerSize_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
