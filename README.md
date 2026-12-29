@@ -33,14 +33,14 @@ The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) 
 
 | Feature | Detail |
 |---|---|
-| **Replaceable face** | PNG, JPG, BMP or GIF; the overlay scales to match the image |
+| **Replaceable face** | PNG, JPG, BMP or GIF; it is scaled to the size of the clock |
 | **Multiple time systems** | 12-hour, 24-hour, Decimal 10-hour, Industrial 6-hour, Swatch @beats |
 | **Custom time system** | Define your own hours/day, minutes/hour, seconds/minute, ticks and rotations/day |
-| **Scalable** | 10 % to 200 % of the image's native resolution |
+| **Size** | 80 to 2000 screen pixels, set with a slider or typed exactly; the same on every monitor, whatever its scaling |
 | **Always findable** | If its monitor is gone, the clock moves to one that is there. Starting the app again shows the clock that is already running |
 | **Always on top** | Toggle from the context menu or Settings |
-| **Window opacity** | 10 % to 100 % |
-| **Face opacity** | 0 % (invisible) to 100 % (solid) for the face only; hands, ticks, rim and date stay solid |
+| **Overall opacity** | 10 % to 100 % (solid) for the whole clock |
+| **Separate opacity** | 0 % (invisible) to 100 % (solid) for the face, the hands and the tick marks, each on its own; the overall opacity fades them further |
 | **Face colour** | A solid hex colour disc instead of the face image (`#AARRGGBB` for a see-through colour); leave empty to use the image |
 | **Face gradient** | Blend the face colour into a second colour: top to bottom, left to right, diagonally or from the centre to the edge |
 | **Rim** | A ring around the face edge with its own colour and a width of 0 to 9 px (0 = no rim) |
@@ -113,11 +113,11 @@ The clock has to be running for an alarm to go off. Alarms are saved, so they ca
 
 1. Prepare a **square PNG** with a round dial on a **transparent background**. Use at least 256 × 256 px; 512 × 512 or higher gives the best results.
 2. Open Settings, choose **Browse…** and select your image.
-3. Adjust the **Scale** slider. Scale is relative to the image's pixel size.
+3. Set the **Size** of the clock in pixels on the General tab. The image is scaled to fit.
 
 Ticks and hands are centred on the image automatically. If your face already has printed tick marks, turn off the major and minor tick marks in Settings.
 
-You don't need an image at all: enter a **Face colour** such as `#2A3B4C` and the face becomes a plain disc in that colour. For a graded face, choose a **Gradient** and a **Second colour** as well. Clear the field to go back to the image. The **Face opacity** slider fades whichever face is showing, so at 0 % only the hands and ticks float on your desktop. Every colour field has a swatch button next to it that opens the Windows colour picker.
+You don't need an image at all: enter a **Face colour** such as `#2A3B4C` and the face becomes a plain disc in that colour. For a graded face, choose a **Gradient** and a **Second colour** as well. Clear the field to go back to the image. The **Face** slider under **Opacity** fades whichever face is showing, so at 0 % only the hands and ticks float on your desktop. Every colour field has a swatch button next to it that opens the Windows colour picker.
 
 ## Time systems
 

@@ -30,8 +30,13 @@ namespace OverlayClock.Models
         // Custom mode (used when ClockModeIndex == -1)
         public ClockMode? CustomMode { get; set; }
 
-        // Window scale factor (1.0 = image native size)
-        public double ScaleFactor { get; set; } = 0.5;
+        // Width and height of the clock face in screen pixels, whatever the scaling of the monitor
+        public const int MinClockSize = 80, MaxClockSize = 2000;
+        public int ClockSize { get; set; } = 256;
+
+        // Size in files from older versions, relative to the image; see ConvertScaleFactor
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public double? ScaleFactor { get; set; }
 
         // Always on top
         public bool AlwaysOnTop { get; set; } = true;
@@ -67,11 +72,13 @@ namespace OverlayClock.Models
         // Time zone ID
         public string TimeZoneId { get; set; } = TimeZoneInfo.Local.Id;
 
-        // Opacity of the whole window
+        // Opacity of the whole window, on top of the ones below (0 = invisible, 1 = solid)
         public double WindowOpacity { get; set; } = 1.0;
 
-        // Opacity of the clock face only (hands, ticks and date stay as they are)
+        // Opacity of each part of the clock; the rim, date and alarms stay as they are
         public double FaceOpacity { get; set; } = 1.0;
+        public double HandsOpacity { get; set; } = 1.0;
+        public double TicksOpacity { get; set; } = 1.0;
 
         // Solid face colour (#RRGGBB or #AARRGGBB); empty = use the face image
         public string FaceColor { get; set; } = "";
@@ -151,6 +158,7 @@ namespace OverlayClock.Models
                     if (JsonSerializer.Deserialize<ClockSettings>(File.ReadAllText(path), ReadOptions) is not { } settings) return null;
                     settings.Alarms = settings.Alarms?.FindAll(a => a != null) ?? new();
                     settings.SnoozeMinutes = Math.Clamp(settings.SnoozeMinutes, 1, 120);
+                    settings.ClockSize = Math.Clamp(settings.ClockSize, MinClockSize, MaxClockSize);
                     return settings;
                 }
                 catch (IOException) when (attempt < 5 && File.Exists(path))
@@ -183,6 +191,16 @@ namespace OverlayClock.Models
                 _fileIsGood = true;
             }
             catch { /* ignore save errors */ }
+        }
+
+        /// <summary>
+        /// Turns the scale from an older version's file into the size in pixels it gave, so the clock doesn't change size.
+        /// </summary>
+        public void ConvertScaleFactor(double imageSize, double pixelsPerUnit)
+        {
+            if (ScaleFactor is not { } scale) return;
+            ClockSize = (int)Math.Round(Math.Clamp(imageSize * scale * pixelsPerUnit, MinClockSize, MaxClockSize));
+            ScaleFactor = null;
         }
 
         public ClockMode ActiveMode()

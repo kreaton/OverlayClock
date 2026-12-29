@@ -123,14 +123,20 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="140"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="44"/>
+                                <ColumnDefinition Width="60"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Scale" Style="{StaticResource RowLabel}"/>
-                            <Slider x:Name="SldScale" Grid.Column="1"
-                                    Minimum="0.1" Maximum="2.0" TickFrequency="0.05"
+                            <TextBlock Text="Size" Style="{StaticResource RowLabel}"
+                                       ToolTip="Width and height of the clock in screen pixels"/>
+                            <Slider x:Name="SldSize" Grid.Column="1"
+                                    TickFrequency="1" SmallChange="1" LargeChange="20"
                                     IsSnapToTickEnabled="True"
-                                    ValueChanged="SldScale_ValueChanged"/>
-                            <TextBlock x:Name="TxtScaleVal" Grid.Column="2"
+                                    AutomationProperties.Name="Clock size"/>
+                            <TextBox x:Name="TxtSize" Grid.Column="2" Margin="6,0,0,0"
+                                     Text="{Binding Value, ElementName=SldSize, StringFormat=F0}"
+                                     AutomationProperties.Name="Clock size in pixels"
+                                     KeyDown="TxtSize_KeyDown"/>
+                            <TextBlock Text="px" Grid.Column="3"
                                        Foreground="#555555" FontSize="11"
                                        VerticalAlignment="Center" Margin="6,0,0,0"/>
                         </Grid>
@@ -141,7 +147,8 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="44"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Opacity" Style="{StaticResource RowLabel}"/>
+                            <TextBlock Text="Overall opacity" Style="{StaticResource RowLabel}"
+                                       ToolTip="Fades the whole clock (100% = solid). The Face tab has a separate opacity for the face, hands and tick marks."/>
                             <Slider x:Name="SldOpacity" Grid.Column="1"
                                     Minimum="0.1" Maximum="1.0" TickFrequency="0.05"
                                     IsSnapToTickEnabled="True"
@@ -213,22 +220,6 @@
                                 HorizontalAlignment="Left" Margin="0,4,0,0" Padding="8,3"
                                 Click="BtnClearImage_Click"/>
 
-                        <Grid Margin="0,8,0,2">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="140"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="44"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Face opacity" Style="{StaticResource RowLabel}"
-                                       ToolTip="Opacity of the face only (0% = invisible, 100% = solid); hands, ticks, rim and date are unaffected"/>
-                            <Slider x:Name="SldFaceOpacity" Grid.Column="1"
-                                    Minimum="0.0" Maximum="1.0" TickFrequency="0.05"
-                                    IsSnapToTickEnabled="True"
-                                    ValueChanged="SldFaceOpacity_ValueChanged"/>
-                            <TextBlock x:Name="TxtFaceOpacityVal" Grid.Column="2"
-                                       Foreground="#555555" FontSize="11"
-                                       VerticalAlignment="Center" Margin="6,0,0,0"/>
-                        </Grid>
 
                         <Grid Margin="0,2">
                             <Grid.ColumnDefinitions>
@@ -289,6 +280,61 @@
                                     IsSnapToTickEnabled="True" TickPlacement="BottomRight"
                                     ValueChanged="SldRimWidth_ValueChanged"/>
                             <TextBlock x:Name="TxtRimWidthVal" Grid.Column="2"
+                                       Foreground="#555555" FontSize="11"
+                                       VerticalAlignment="Center" Margin="6,0,0,0"/>
+                        </Grid>
+
+                        <TextBlock Text="OPACITY" Style="{StaticResource SectionHead}"/>
+                        <TextBlock Text="100% is solid, 0% is invisible. The overall opacity on the General tab fades all of them further."
+                                   Foreground="#777777" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,2"/>
+                        <Grid Margin="0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="44"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Face" Style="{StaticResource RowLabel}"
+                                       ToolTip="The background dial: the image, or the face colour"/>
+                            <Slider x:Name="SldFaceOpacity" Grid.Column="1"
+                                    Minimum="0.0" Maximum="1.0" TickFrequency="0.05"
+                                    IsSnapToTickEnabled="True"
+                                    AutomationProperties.Name="Face opacity"
+                                    ValueChanged="SldPartOpacity_ValueChanged"/>
+                            <TextBlock x:Name="TxtFaceOpacityVal" Grid.Column="2"
+                                       Foreground="#555555" FontSize="11"
+                                       VerticalAlignment="Center" Margin="6,0,0,0"/>
+                        </Grid>
+                        <Grid Margin="0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="44"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Hands" Style="{StaticResource RowLabel}"
+                                       ToolTip="The hour, minute and second hands and the centre dot"/>
+                            <Slider x:Name="SldHandsOpacity" Grid.Column="1"
+                                    Minimum="0.0" Maximum="1.0" TickFrequency="0.05"
+                                    IsSnapToTickEnabled="True"
+                                    AutomationProperties.Name="Hands opacity"
+                                    ValueChanged="SldPartOpacity_ValueChanged"/>
+                            <TextBlock x:Name="TxtHandsOpacityVal" Grid.Column="2"
+                                       Foreground="#555555" FontSize="11"
+                                       VerticalAlignment="Center" Margin="6,0,0,0"/>
+                        </Grid>
+                        <Grid Margin="0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="44"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Tick marks" Style="{StaticResource RowLabel}"
+                                       ToolTip="The major and minor tick marks"/>
+                            <Slider x:Name="SldTicksOpacity" Grid.Column="1"
+                                    Minimum="0.0" Maximum="1.0" TickFrequency="0.05"
+                                    IsSnapToTickEnabled="True"
+                                    AutomationProperties.Name="Tick marks opacity"
+                                    ValueChanged="SldPartOpacity_ValueChanged"/>
+                            <TextBlock x:Name="TxtTicksOpacityVal" Grid.Column="2"
                                        Foreground="#555555" FontSize="11"
                                        VerticalAlignment="Center" Margin="6,0,0,0"/>
                         </Grid>

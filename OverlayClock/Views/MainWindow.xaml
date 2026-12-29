@@ -40,7 +40,7 @@
         </ContextMenu>
     </Window.ContextMenu>
 
-    <!-- Root canvas; size is set in code-behind to match scale -->
+    <!-- Root canvas; size is set in code-behind -->
     <Canvas x:Name="RootCanvas"
             MouseLeftButtonDown="OnMouseLeftButtonDown"
             Cursor="SizeAll">
@@ -53,11 +53,14 @@
                Stretch="Uniform"
                RenderOptions.BitmapScalingMode="HighQuality"/>
 
-        <!-- Rim around the face edge; not affected by face opacity -->
+        <!-- Rim around the face edge; not affected by the opacity of the other parts -->
         <Ellipse x:Name="FaceRim" Visibility="Collapsed" IsHitTestVisible="False"/>
 
-        <!-- Overlay canvas for tick marks and hands (same size as FaceImage) -->
-        <Canvas x:Name="OverlayCanvas"/>
+        <!-- Tick marks, alarm markers and hands, all in the face's coordinates. The ticks and the hands each have
+             their own opacity; set on the canvas, so that crossing hands don't show through each other. -->
+        <Canvas x:Name="TickCanvas"/>
+        <Canvas x:Name="MarkerCanvas"/>
+        <Canvas x:Name="HandCanvas"/>
 
         <!-- Date link to the calendar; above the hands so it stays clickable as they pass.
              The host spans the face to centre the button; only the button takes clicks. -->

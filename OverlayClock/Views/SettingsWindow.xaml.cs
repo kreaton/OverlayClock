@@ -110,9 +110,13 @@ namespace OverlayClock.Views
                 .Select((z, i) => (z, i))
                 .FirstOrDefault(t => t.z.Id == currentZone.Id).i;
 
-            // Face opacity, colour and rim
-            SldFaceOpacity.Value   = _settings.FaceOpacity;
-            TxtFaceOpacityVal.Text = $"{_settings.FaceOpacity:P0}";
+            // Opacity of the parts
+            SldFaceOpacity.Value  = _settings.FaceOpacity;
+            SldHandsOpacity.Value = _settings.HandsOpacity;
+            SldTicksOpacity.Value = _settings.TicksOpacity;
+            ShowPartOpacities();
+
+            // Face colour and rim
             TxtFaceColor.Text      = _settings.FaceColor;
             TxtFaceColor2.Text     = _settings.FaceColor2;
             CmbFaceGradient.SelectedIndex = (int)_settings.FaceGradient;
@@ -120,11 +124,12 @@ namespace OverlayClock.Views
             SldRimWidth.Value      = Math.Clamp(_settings.RimWidth, 0, 9);
             TxtRimWidthVal.Text    = $"{(int)SldRimWidth.Value} px";
 
-            // Scale
-            SldScale.Value   = _settings.ScaleFactor;
-            TxtScaleVal.Text = $"{_settings.ScaleFactor:P0}";
+            // Size; the text box next to the slider is bound to it
+            SldSize.Minimum = ClockSettings.MinClockSize;
+            SldSize.Maximum = ClockSettings.MaxClockSize;
+            SldSize.Value   = _settings.ClockSize;
 
-            // Opacity
+            // Overall opacity
             SldOpacity.Value   = _settings.WindowOpacity;
             TxtOpacityVal.Text = $"{_settings.WindowOpacity:P0}";
 
@@ -183,10 +188,10 @@ namespace OverlayClock.Views
             // Auto-select "Custom" slot — if user fills this in we use index -1
         }
 
-        private void SldScale_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        // A typed size is used when the cursor leaves the field, or on Enter
+        private void TxtSize_KeyDown(object sender, KeyEventArgs e)
         {
-            if (_loading || TxtScaleVal == null) return;
-            TxtScaleVal.Text = $"{SldScale.Value:P0}";
+            if (e.Key == Key.Enter) TxtSize.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
         }
 
         private void SldOpacity_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -195,10 +200,16 @@ namespace OverlayClock.Views
             TxtOpacityVal.Text = $"{SldOpacity.Value:P0}";
         }
 
-        private void SldFaceOpacity_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        private void SldPartOpacity_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
-            if (_loading || TxtFaceOpacityVal == null) return;
-            TxtFaceOpacityVal.Text = $"{SldFaceOpacity.Value:P0}";
+            if (!_loading) ShowPartOpacities();
+        }
+
+        private void ShowPartOpacities()
+        {
+            TxtFaceOpacityVal.Text  = $"{SldFaceOpacity.Value:P0}";
+            TxtHandsOpacityVal.Text = $"{SldHandsOpacity.Value:P0}";
+            TxtTicksOpacityVal.Text = $"{SldTicksOpacity.Value:P0}";
         }
 
         private void CmbFaceGradient_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -287,9 +298,11 @@ namespace OverlayClock.Views
         /// </summary>
         private void Gather(ClockSettings target, ClockSettings? previous = null)
         {
-            target.ScaleFactor    = SldScale.Value;
+            target.ClockSize      = (int)Math.Round(SldSize.Value);
             target.WindowOpacity  = SldOpacity.Value;
             target.FaceOpacity    = SldFaceOpacity.Value;
+            target.HandsOpacity   = SldHandsOpacity.Value;
+            target.TicksOpacity   = SldTicksOpacity.Value;
             target.FaceColor      = string.IsNullOrWhiteSpace(TxtFaceColor.Text) ? "" : ColorText(TxtFaceColor, previous?.FaceColor);
             target.FaceColor2     = ColorText(TxtFaceColor2, previous?.FaceColor2);
             target.FaceGradient   = (FaceGradient)CmbFaceGradient.SelectedIndex;

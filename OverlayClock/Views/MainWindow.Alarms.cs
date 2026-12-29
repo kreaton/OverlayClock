@@ -221,7 +221,7 @@ namespace OverlayClock.Views
 
             while (_alarmMarkers.Count > marks.Count)
             {
-                OverlayCanvas.Children.Remove(_alarmMarkers[^1]);
+                MarkerCanvas.Children.Remove(_alarmMarkers[^1]);
                 _alarmMarkers.RemoveAt(_alarmMarkers.Count - 1);
             }
 
@@ -270,8 +270,7 @@ namespace OverlayClock.Views
                 {
                     var added = new Rectangle { Stroke = Brushes.White, RenderTransformOrigin = new Point(0.5, 0.5) };
                     _alarmMarkers.Add(added);
-                    // Under the hands, which are drawn last
-                    OverlayCanvas.Children.Insert(_staticOverlayCount + i, added);
+                    MarkerCanvas.Children.Add(added);
                 }
 
                 var marker = _alarmMarkers[i];

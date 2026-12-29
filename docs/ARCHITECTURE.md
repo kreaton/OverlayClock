@@ -65,11 +65,13 @@ The window is a stack of layers. From the back:
 
 1. The face: an ellipse in the face colour or gradient, or else the image
 2. The rim
-3. `OverlayCanvas`: the tick marks, then the alarm markers, then the hands and the centre dot
-4. The date, the alarm countdown and the cogwheel
-5. The flash of an alarm that is ringing
+3. `TickCanvas`: the tick marks
+4. `MarkerCanvas`: the alarm markers
+5. `HandCanvas`: the hands and the centre dot
+6. The date, the alarm countdown and the cogwheel
+7. The flash of an alarm that is ringing
 
-Everything is sized relative to the face radius, so it scales with the clock. The ticks are drawn once, when the settings change. The hands are drawn again on every tick of a timer.
+The face, ticks and hands each have their own opacity, and the window's opacity applies on top. The size (`ClockSize`) is in screen pixels, so it is converted to WPF's units for the monitor the clock is on, and again when that changes. Everything else is sized relative to the face radius, so it scales with the clock. The ticks are drawn once, when the settings change. The hands are drawn again on every tick of a timer.
 
 | Timer | Interval | Does |
 |---|---|---|
@@ -102,7 +104,7 @@ Settings are in `%APPDATA%\OverlayClock\`:
 
 A save is written in full to a new file, which then replaces the old one, so a crash can't leave half a file. If `settings.json` can't be read, the backup is used and the user is told. A damaged file never replaces the backup.
 
-Settings that are missing from the file get their default values, so files from older versions keep working. `Alarm` and `ClockMode` limit their numbers when they are set, because the file can be edited by hand.
+Settings that are missing from the file get their default values, so files from older versions keep working. Those have a `ScaleFactor` relative to the image instead of a size; `ConvertScaleFactor` turns it into pixels once. `Alarm` and `ClockMode` limit their numbers when they are set, because the file can be edited by hand.
 
 ### Alarms
 

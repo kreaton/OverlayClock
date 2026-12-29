@@ -84,6 +84,8 @@ namespace OverlayClock.Views
         {
             _settings = ClockSettings.Load();
             _loadedFacePath = null;      // the picture may have been changed since
+            _shown = _settings;
+            _settings.ConvertScaleFactor(NativeFaceSize(FaceBitmap()), PixelsPerUnit);
             UpdateTopmost();
             ShowSettingsOnClock(_settings);
         }
@@ -96,6 +98,18 @@ namespace OverlayClock.Views
         {
             _shown  = settings;
             Opacity = settings.WindowOpacity;
+            Redraw();
+        }
+
+        // The size is in screen pixels, so it has to be worked out again on a monitor with another scaling
+        protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+        {
+            base.OnDpiChanged(oldDpi, newDpi);
+            Redraw();
+        }
+
+        private void Redraw()
+        {
             LoadFaceImage();
             RebuildStaticOverlay();
             DrawHands();
@@ -133,19 +147,16 @@ namespace OverlayClock.Views
             return _faceBitmap = bmp;
         }
 
+        // The smaller side, as the face should be square; 512 if there is no image
+        private static double NativeFaceSize(BitmapImage? bmp) =>
+            bmp == null ? 512 : Math.Min(bmp.PixelWidth, bmp.PixelHeight);
+
         private void LoadFaceImage()
         {
             var bmp = FaceBitmap();
 
-            // Scale: use image pixel size as native, then apply ScaleFactor
-            double nativeSize = 512; // fallback
-            if (bmp != null)
-            {
-                // Use whichever dimension is smaller (face should be square-ish)
-                nativeSize = Math.Min(bmp.PixelWidth, bmp.PixelHeight);
-            }
-
-            _faceSize = Math.Max(80, nativeSize * _shown.ScaleFactor);
+            // From screen pixels to WPF's units on this monitor
+            _faceSize = _shown.ClockSize / VisualTreeHelper.GetDpi(this).DpiScaleX;
 
             // Size root canvas & image
             RootCanvas.Width  = _faceSize;
@@ -154,10 +165,7 @@ namespace OverlayClock.Views
             FaceImage.Height  = _faceSize;
             FaceImage.Source  = bmp;
 
-            OverlayCanvas.Width  = _faceSize;
-            OverlayCanvas.Height = _faceSize;
-
-            // Face colour replaces the image with a solid or graded disc; opacity applies to the face only
+            // Face colour replaces the image with a solid or graded disc
             bool useColor = TryParseColor(_shown.FaceColor, out var faceColor);
             FaceDisc.Width      = _faceSize;
             FaceDisc.Height     = _faceSize;
@@ -168,6 +176,8 @@ namespace OverlayClock.Views
             double faceOpacity = Math.Clamp(_shown.FaceOpacity, 0.0, 1.0);
             FaceDisc.Opacity  = faceOpacity;
             FaceImage.Opacity = faceOpacity;
+            TickCanvas.Opacity = Math.Clamp(_shown.TicksOpacity, 0.0, 1.0);
+            HandCanvas.Opacity = Math.Clamp(_shown.HandsOpacity, 0.0, 1.0);
 
             // Rim: a stroke drawn inside the face edge
             int rimWidth = Math.Clamp(_shown.RimWidth, 0, 9);
@@ -211,9 +221,6 @@ namespace OverlayClock.Views
             catch { return null; }
         }
 
-        // Number of tick marks at the start of OverlayCanvas; the alarm markers and then the hands come after them
-        private int _staticOverlayCount;
-
         // Where the tick marks start and end, as fractions of the face radius
         private const double TickOuter      = 0.93;
         private const double MajorTickInner = 0.80;
@@ -222,7 +229,8 @@ namespace OverlayClock.Views
         // ── Static overlay: tick marks ─────────────────────────────────────────
         private void RebuildStaticOverlay()
         {
-            OverlayCanvas.Children.Clear();
+            TickCanvas.Children.Clear();
+            MarkerCanvas.Children.Clear();
             _alarmMarkers.Clear();
 
             var mode         = _shown.ActiveMode();
@@ -258,9 +266,8 @@ namespace OverlayClock.Views
                     StrokeStartLineCap = PenLineCap.Round,
                     StrokeEndLineCap   = PenLineCap.Round
                 };
-                OverlayCanvas.Children.Add(line);
+                TickCanvas.Children.Add(line);
             }
-            _staticOverlayCount = OverlayCanvas.Children.Count;
 
             // Date link on the lower part of the face
             DateHost.Visibility = _shown.ShowDate ? Visibility.Visible : Visibility.Collapsed;
@@ -304,22 +311,9 @@ namespace OverlayClock.Views
         }
 
         // ── Hands ─────────────────────────────────────────────────────────────
-        // Tag constants so we can remove old hands before redrawing
-        private const string TagHour   = "H";
-        private const string TagMinute = "M";
-        private const string TagSecond = "S";
-        private const string TagDot    = "D";
-
         private void DrawHands()
         {
-            // Remove previous hand elements
-            for (int i = OverlayCanvas.Children.Count - 1; i >= 0; i--)
-            {
-                var el = OverlayCanvas.Children[i];
-                var tag = (el as FrameworkElement)?.Tag as string;
-                if (tag is TagHour or TagMinute or TagSecond or TagDot)
-                    OverlayCanvas.Children.RemoveAt(i);
-            }
+            HandCanvas.Children.Clear();
 
             var mode    = _shown.ActiveMode();
             var tz      = _shown.ActiveTimeZone();
@@ -336,16 +330,14 @@ namespace OverlayClock.Views
                 length: r * 0.52,
                 tailLength: r * 0.12,
                 thickness: bas * 5.5 * _shown.HourHandThickness,
-                color: ParseColor(_shown.HourHandColor),
-                tag: TagHour);
+                color: ParseColor(_shown.HourHandColor));
 
             // Minute hand
             AddHand(minuteAngle,
                 length: r * 0.76,
                 tailLength: r * 0.12,
                 thickness: bas * 3.5 * _shown.MinuteHandThickness,
-                color: ParseColor(_shown.MinuteHandColor),
-                tag: TagMinute);
+                color: ParseColor(_shown.MinuteHandColor));
 
             // Second hand
             if (_shown.ShowSeconds)
@@ -354,8 +346,7 @@ namespace OverlayClock.Views
                     length: r * 0.84,
                     tailLength: r * 0.18,
                     thickness: bas * 1.5 * _shown.SecondHandThickness,
-                    color: ParseColor(_shown.SecondHandColor),
-                    tag: TagSecond);
+                    color: ParseColor(_shown.SecondHandColor));
             }
 
             // Centre dot
@@ -364,16 +355,15 @@ namespace OverlayClock.Views
             {
                 Width  = dotR * 2,
                 Height = dotR * 2,
-                Fill   = new SolidColorBrush(ParseColor(_shown.CenterDotColor)),
-                Tag    = TagDot
+                Fill   = new SolidColorBrush(ParseColor(_shown.CenterDotColor))
             };
             Canvas.SetLeft(dot, r - dotR);
             Canvas.SetTop(dot,  r - dotR);
-            OverlayCanvas.Children.Add(dot);
+            HandCanvas.Children.Add(dot);
         }
 
         private void AddHand(double angleDeg, double length, double tailLength,
-                              double thickness, Color color, string tag)
+                              double thickness, Color color)
         {
             double r   = Centre;
             double rad = (angleDeg - 90) * Math.PI / 180.0;
@@ -390,10 +380,9 @@ namespace OverlayClock.Views
                 StrokeThickness    = thickness,
                 Stroke             = new SolidColorBrush(color),
                 StrokeStartLineCap = PenLineCap.Round,
-                StrokeEndLineCap   = PenLineCap.Round,
-                Tag             = tag
+                StrokeEndLineCap   = PenLineCap.Round
             };
-            OverlayCanvas.Children.Add(line);
+            HandCanvas.Children.Add(line);
         }
 
         // ── Helpers ────────────────────────────────────────────────────────────
